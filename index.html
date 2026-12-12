@@ -2736,7 +2736,7 @@
         }
         state.suppliers = (sup.data || []).filter(s => orgKey(s.source_org)).map(s => ({
             id: s.id, org: orgKey(s.source_org), name: s.supplier_name,
-            contact: s.contact_name || '—', email: s.email || '', phone: s.phone || '', address: s.address || '',
+            contact: s.contact_name || s.email || s.phone || '—', email: s.email || '', phone: s.phone || '', address: s.address || '',
             category: '—',                                   // not stored in the database yet
             status: s.is_active === false ? 'On Hold' : 'Active',
             last: '—',                                       // purchase orders are not stored yet

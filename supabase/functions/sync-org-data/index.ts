@@ -237,6 +237,38 @@ Deno.serve(async (req) => {
   })
 
   if (org === 'pinoytech') {
+    if (table === 'suppliers') {
+      const pinoyOrgId = '7e000000-0000-4000-8000-000000000003'
+      if (eventType === 'DELETE') {
+        const id = payload.old_record?.id
+        if (id == null) return json({ error: 'Missing old_record.id' }, 400)
+        const { error } = await admin.from('suppliers').delete().eq('id', id).eq('organization_id', pinoyOrgId)
+        if (error) {
+          console.error('[sync-org-data]', org, table, error.message)
+          return json({ error: error.message }, 500)
+        }
+        return json({ ok: true, org, table, eventType })
+      }
+      if (!payload.record) return json({ error: 'Missing record' }, 400)
+      const supRow = {
+        id: payload.record.id,
+        organization_id: pinoyOrgId,
+        name: payload.record.name,
+        contact_name: payload.record.contact_person ?? payload.record.contact_name ?? null,
+        email: payload.record.email ?? null,
+        phone: payload.record.phone ?? null,
+        address: payload.record.address ?? null,
+        notes: payload.record.notes ?? payload.record.category ?? null,
+        is_active: payload.record.is_active ?? true,
+      }
+      const { error } = await admin.from('suppliers').upsert(supRow, { onConflict: 'id' })
+      if (error) {
+        console.error('[sync-org-data]', org, table, error.message)
+        return json({ error: error.message }, 500)
+      }
+      return json({ ok: true, org, table, eventType })
+    }
+
     const allowed = PINOYTECH_TABLE_COLUMNS[table]
     if (!allowed) {
       return json({ ignored: true, reason: `Table ${table} not synced for pinoytech` })
