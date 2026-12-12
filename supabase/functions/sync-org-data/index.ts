@@ -13,19 +13,173 @@ const ORG_UUIDS: Record<'kape' | 'sinag', string> = {
   sinag: '56e2dbe7-fc31-42a7-9861-8421924e29db',
 }
 
-const PUBLIC_TABLES = new Set([
-  'products',
-  'product_variants',
-  'customers',
-  'orders',
-  'order_items',
-  'payments',
-  'deliveries',
-  'suppliers',
-  'stock_adjustments',
-])
+// Exact columns present in agila-corp so extra columns in older org DBs are safely ignored.
+const PUBLIC_TABLE_COLUMNS: Record<string, string[]> = {
+  products: [
+    'id',
+    'organization_id',
+    'supplier_id',
+    'name',
+    'slug',
+    'origin',
+    'roast_level',
+    'stock_quantity',
+    'low_stock_threshold',
+    'best_before_note',
+    'storage_instructions',
+    'image_position',
+    'rating',
+    'review_count',
+    'is_active',
+    'created_at',
+  ],
+  product_variants: [
+    'id',
+    'organization_id',
+    'product_id',
+    'size_grams',
+    'price',
+    'is_active',
+    'created_at',
+    'size_label',
+  ],
+  customers: [
+    'id',
+    'organization_id',
+    'auth_user_id',
+    'full_name',
+    'email',
+    'phone',
+    'delivery_address',
+    'created_at',
+  ],
+  orders: [
+    'id',
+    'organization_id',
+    'customer_id',
+    'subscription_id',
+    'order_number',
+    'status',
+    'channel',
+    'subtotal',
+    'discount_amount',
+    'shipping_fee',
+    'shipping_address',
+    'placed_at',
+    'updated_at',
+  ],
+  order_items: [
+    'id',
+    'organization_id',
+    'order_id',
+    'product_variant_id',
+    'product_name',
+    'variant_label',
+    'quantity',
+    'unit_price',
+  ],
+  payments: [
+    'id',
+    'organization_id',
+    'order_id',
+    'payment_method',
+    'status',
+    'amount',
+    'created_at',
+  ],
+  deliveries: [
+    'id',
+    'organization_id',
+    'order_id',
+    'status',
+    'courier',
+    'tracking_number',
+    'created_at',
+  ],
+  suppliers: [
+    'id',
+    'organization_id',
+    'name',
+    'contact_name',
+    'email',
+    'phone',
+    'address',
+    'notes',
+    'is_active',
+    'created_at',
+  ],
+  stock_adjustments: [
+    'id',
+    'organization_id',
+    'product_id',
+    'product_name',
+    'change_quantity',
+    'stock_before',
+    'stock_after',
+    'reason',
+    'adjusted_by',
+    'adjusted_by_name',
+    'created_at',
+  ],
+}
 
-const PINOYTECH_TABLES = new Set(['profiles', 'products', 'orders', 'order_items'])
+const PINOYTECH_TABLE_COLUMNS: Record<string, string[]> = {
+  profiles: ['id', 'role', 'name', 'email', 'mobile', 'property', 'address', 'created_at', 'updated_at'],
+  products: [
+    'id',
+    'sku',
+    'name',
+    'category',
+    'price',
+    'stock',
+    'description',
+    'specs',
+    'eligible',
+    'bundle',
+    'components',
+    'warranty',
+    'accent',
+    'image',
+    'low_stock',
+    'created_at',
+    'updated_at',
+  ],
+  orders: [
+    'id',
+    'user_id',
+    'request_id',
+    'email',
+    'delivery_method',
+    'delivery_fee',
+    'payment_method',
+    'paid',
+    'status',
+    'contact_name',
+    'contact_email',
+    'contact_mobile',
+    'customer_type',
+    'street',
+    'barangay',
+    'city',
+    'province',
+    'zip',
+    'install_date',
+    'install_slot',
+    'install_property',
+    'install_notes',
+    'created_at',
+  ],
+  order_items: [
+    'id',
+    'order_id',
+    'product_id',
+    'product_name',
+    'unit_price',
+    'qty',
+    'selected_option',
+    'installation',
+  ],
+}
 
 type WebhookPayload = {
   type?: 'INSERT' | 'UPDATE' | 'DELETE'
@@ -40,6 +194,16 @@ function json(body: unknown, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json' },
   })
+}
+
+function pickColumns(source: Record<string, unknown>, allowed: string[]) {
+  const out: Record<string, unknown> = {}
+  for (const col of allowed) {
+    if (col in source && source[col] !== undefined) {
+      out[col] = source[col]
+    }
+  }
+  return out
 }
 
 Deno.serve(async (req) => {
@@ -73,7 +237,8 @@ Deno.serve(async (req) => {
   })
 
   if (org === 'pinoytech') {
-    if (!PINOYTECH_TABLES.has(table)) {
+    const allowed = PINOYTECH_TABLE_COLUMNS[table]
+    if (!allowed) {
       return json({ ignored: true, reason: `Table ${table} not synced for pinoytech` })
     }
 
@@ -87,12 +252,17 @@ Deno.serve(async (req) => {
     }
 
     if (!payload.record) return json({ error: 'Missing record' }, 400)
-    const { error } = await db.from(table).upsert(payload.record, { onConflict: 'id' })
-    if (error) return json({ error: error.message }, 500)
+    const row = pickColumns(payload.record, allowed)
+    const { error } = await db.from(table).upsert(row, { onConflict: 'id' })
+    if (error) {
+      console.error('[sync-org-data]', org, table, error.message)
+      return json({ error: error.message }, 500)
+    }
     return json({ ok: true, org, table, eventType })
   }
 
-  if (!PUBLIC_TABLES.has(table)) {
+  const allowed = PUBLIC_TABLE_COLUMNS[table]
+  if (!allowed) {
     return json({ ignored: true, reason: `Table ${table} not synced for ${org}` })
   }
 
@@ -106,17 +276,42 @@ Deno.serve(async (req) => {
   }
 
   if (!payload.record) return json({ error: 'Missing record' }, 400)
-  const record: Record<string, unknown> = { ...payload.record, organization_id: orgId }
+  const record = pickColumns(payload.record, allowed)
+  record.organization_id = orgId
 
-  // Generated columns in agila-corp cannot be written explicitly
+  // Cross-DB auth.users / subscription UUIDs do not exist in agila-corp
+  if (table === 'products') {
+    if (record.supplier_id) {
+      const { data: sup } = await admin
+        .from('suppliers')
+        .select('id')
+        .eq('id', record.supplier_id)
+        .maybeSingle()
+      if (!sup) record.supplier_id = null
+    }
+    const { data: existing } = await admin
+      .from('products')
+      .select('id')
+      .eq('organization_id', orgId)
+      .eq('slug', record.slug)
+      .maybeSingle()
+    if (existing) {
+      delete record.id
+      const { error } = await admin.from('products').update(record).eq('id', existing.id)
+      if (error) {
+        console.error('[sync-org-data]', org, table, error.message)
+        return json({ error: error.message }, 500)
+      }
+      return json({ ok: true, org, table, eventType })
+    }
+  }
   if (table === 'orders') {
-    delete record.total_amount
     record.subscription_id = null
+    record.discount_amount ??= 0
   }
   if (table === 'order_items') {
-    delete record.line_total
+    record.variant_label ??= 'Standard'
   }
-  // Cross-DB auth.users UUIDs do not exist in agila-corp
   if (table === 'customers') {
     record.auth_user_id = null
   }
@@ -125,6 +320,9 @@ Deno.serve(async (req) => {
   }
 
   const { error } = await admin.from(table).upsert(record, { onConflict: 'id' })
-  if (error) return json({ error: error.message }, 500)
+  if (error) {
+    console.error('[sync-org-data]', org, table, error.message)
+    return json({ error: error.message }, 500)
+  }
   return json({ ok: true, org, table, eventType })
 })
