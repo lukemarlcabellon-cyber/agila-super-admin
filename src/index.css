@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-warmBg: #f8f7f4;
+  --color-brand-cardBg: #ffffff;
+  --color-brand-navy: #1a2332;
+  --color-brand-slate: #2d3748;
+  --color-brand-amber: #c59b27;
+  --color-brand-amberHover: #b0881f;
+  --color-brand-amberLight: #fdf8ea;
+  --color-brand-border: #e2e8f0;
+
+  --color-kape-main: #7b3f00;
+  --color-kape-light: #f8f1e9;
+  --color-kape-border: #d9c5b2;
+
+  --color-likha-main: #2e5a44;
+  --color-likha-light: #eef4f0;
+  --color-likha-border: #b3cfc1;
+
+  --color-pinoytech-main: #1a5f7a;
+  --color-pinoytech-light: #ebf4f8;
+  --color-pinoytech-border: #a8d2e2;
+
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+}
