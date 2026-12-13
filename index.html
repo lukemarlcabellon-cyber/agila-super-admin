@@ -752,27 +752,27 @@
                     <!-- Inventory Summary Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <span class="text-xs font-semibold text-slate-500">Total Group Inventory Value</span>
-                            <div class="text-xl font-bold text-brand-navy mt-1">₱32,450,900.00</div>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Across 4 regional warehouses</p>
+                            <span class="text-xs font-semibold text-slate-500">Total Inventory Value</span>
+                            <div id="inv-kpi-value" class="text-xl font-bold text-brand-navy mt-1">₱0.00</div>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Stock × retail price</p>
                         </div>
 
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                             <span class="text-xs font-semibold text-slate-500">Total Managed SKUs</span>
-                            <div class="text-xl font-bold text-brand-navy mt-1">1,420 SKUs</div>
-                            <p class="text-[10px] text-slate-400 mt-0.5">3 Organizations</p>
+                            <div id="inv-kpi-skus" class="text-xl font-bold text-brand-navy mt-1">0 SKUs</div>
+                            <p id="inv-kpi-skus-sub" class="text-[10px] text-slate-400 mt-0.5">Live from organizations</p>
                         </div>
 
                         <div class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/40 shadow-sm">
                             <span class="text-xs font-semibold text-amber-800">Low Stock Alerts</span>
-                            <div class="text-xl font-bold text-amber-700 mt-1">23 SKUs</div>
-                            <p class="text-[10px] text-amber-600 mt-0.5">Immediate reorder required</p>
+                            <div id="inv-kpi-low" class="text-xl font-bold text-amber-700 mt-1">0 SKUs</div>
+                            <p class="text-[10px] text-amber-600 mt-0.5">At or below reorder threshold</p>
                         </div>
 
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <span class="text-xs font-semibold text-slate-500">Transfers In-Transit</span>
-                            <div class="text-xl font-bold text-brand-navy mt-1">4 Shipments</div>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Inter-hub movement</p>
+                            <span class="text-xs font-semibold text-slate-500">Total Units on Hand</span>
+                            <div id="inv-kpi-units" class="text-xl font-bold text-brand-navy mt-1">0 units</div>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Across current scope</p>
                         </div>
                     </div>
 
@@ -800,7 +800,7 @@
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
-                                        <th class="p-3.5">Product SKU</th>
+                                        <th class="p-3.5">Product & SKU</th>
                                         <th class="p-3.5">Organization</th>
                                         <th class="p-3.5">Primary Warehouse Location</th>
                                         <th class="p-3.5">Available Stock</th>
@@ -1491,15 +1491,18 @@
                     return { id: c.customer_id, org: orgKey(c.source_org), name: c.full_name || c.email || 'Customer', type: 'Customer', ltv: a.ltv, orders: a.n, last: a.last ? fmtDate(a.last) : '—' };
                 });
 
-                state.products = products.data.filter(p => orgKey(p.source_org)).map(p => ({
-                    id: p.product_id, name: p.name, org: orgKey(p.source_org),
-                    category: p.roast_level || p.origin || '—',
-                    sku: 'SKU-' + String(p.product_id).slice(0, 6).toUpperCase(),
-                    location: 'Manila Hub', // locations are not stored in the database yet
-                    price: Number(p.price || 0), cost: 0,
-                    stock: Number(p.stock_quantity || 0), threshold: Number(p.low_stock_threshold || 0),
-                    status: p.is_active ? 'Published' : 'Archived', updated: '—',
-                }));
+                state.products = products.data.filter(p => orgKey(p.source_org)).map(p => {
+                    const cleanSku = String(p.product_id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toUpperCase();
+                    return {
+                        id: p.product_id, name: p.name, org: orgKey(p.source_org),
+                        category: p.roast_level || p.origin || '—',
+                        sku: 'SKU-' + cleanSku,
+                        location: 'Manila Hub', // locations are not stored in the database yet
+                        price: Number(p.price || 0), cost: 0,
+                        stock: Number(p.stock_quantity || 0), threshold: Number(p.low_stock_threshold || 0),
+                        status: p.is_active ? 'Published' : 'Archived', updated: '—',
+                    };
+                });
 
                 applyLiveKpis(rev.data, monthly.data);
                 renderAll();
@@ -2017,14 +2020,26 @@
         }
 
         function renderInventoryTable() {
+            const scoped = state.products.filter(inScope);
+            const invValue = scoped.reduce((sum, p) => sum + (Number(p.stock || 0) * Number(p.price || 0)), 0);
+            const lowCount = scoped.filter(p => p.stock <= p.threshold).length;
+            const totalUnits = scoped.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+            setText('inv-kpi-value', peso(invValue));
+            setText('inv-kpi-skus', `${scoped.length} SKUs`);
+            setText('inv-kpi-low', `${lowCount} SKUs`);
+            setText('inv-kpi-units', `${totalUnits.toLocaleString()} units`);
+
             const q = $('inventory-search').value.trim().toLowerCase();
             const loc = $('inv-filter-location').value;
-            const rows = state.products.filter(inScope)
+            const rows = scoped
                 .filter(p => loc === 'all' || p.location === loc)
                 .filter(p => !q || `${p.sku} ${p.name}`.toLowerCase().includes(q));
             $('inventory-table-body').innerHTML = rows.length ? rows.map(p => `
                 <tr class="hover:bg-slate-50">
-                    <td class="p-3.5 font-mono font-bold text-slate-700">${esc(p.sku)}</td>
+                    <td class="p-3.5">
+                        <div class="font-semibold text-brand-navy">${esc(p.name)}</div>
+                        <div class="text-[10px] font-mono text-slate-400 mt-0.5">${esc(p.sku)}</div>
+                    </td>
                     <td class="p-3.5">${orgTag(p.org)}</td>
                     <td class="p-3.5 text-slate-600">${LOCATIONS[p.location]}</td>
                     <td class="p-3.5 font-bold text-brand-navy">${p.stock} units</td>
