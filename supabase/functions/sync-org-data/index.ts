@@ -206,6 +206,25 @@ function pickColumns(source: Record<string, unknown>, allowed: string[]) {
   return out
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Retry transient FK errors briefly in case a child webhook (order_items/payments) arrives before its parent row.
+async function upsertWithRetry(
+  exec: () => PromiseLike<{ error: { message: string; code?: string } | null }>
+) {
+  const delays = [350, 750, 1500]
+  let res = await exec()
+  for (const ms of delays) {
+    if (!res.error) return res
+    const msg = String(res.error.message || '')
+    const isFk = res.error.code === '23503' || /violates foreign key constraint/i.test(msg)
+    if (!isFk) return res
+    await wait(ms)
+    res = await exec()
+  }
+  return res
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405)
@@ -285,7 +304,7 @@ Deno.serve(async (req) => {
 
     if (!payload.record) return json({ error: 'Missing record' }, 400)
     const row = pickColumns(payload.record, allowed)
-    const { error } = await db.from(table).upsert(row, { onConflict: 'id' })
+    const { error } = await upsertWithRetry(() => db.from(table).upsert(row, { onConflict: 'id' }))
     if (error) {
       console.error('[sync-org-data]', org, table, error.message)
       return json({ error: error.message }, 500)
@@ -368,7 +387,7 @@ Deno.serve(async (req) => {
     record.adjusted_by = null
   }
 
-  const { error } = await admin.from(table).upsert(record, { onConflict: 'id' })
+  const { error } = await upsertWithRetry(() => admin.from(table).upsert(record, { onConflict: 'id' }))
   if (error) {
     console.error('[sync-org-data]', org, table, error.message)
     return json({ error: error.message }, 500)
