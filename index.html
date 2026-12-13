@@ -59,63 +59,149 @@
     <div id="app" class="h-full w-full flex overflow-hidden">
         
         <!-- ========================================== -->
-        <!-- SCREEN 0: LOGIN SCREEN (MODAL OVERLAY STYLE OR FULL PAGE) -->
+        <!-- SCREEN 0: AUTHENTICATION (LOGIN / FORGOT / RECOVERY) -->
         <!-- ========================================== -->
-        <div id="screen-login" class="fixed inset-0 z-50 bg-[#1A2332] flex items-center justify-center p-4 transition-opacity duration-300">
-            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-700/20 relative overflow-hidden">
+        <div id="screen-login" class="fixed inset-0 z-50 bg-[#1A2332] flex items-center justify-center p-4 transition-opacity duration-300 overflow-y-auto">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-700/20 relative overflow-hidden my-auto">
                 <!-- Header Decorative Bar -->
                 <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700"></div>
-                
-                <div class="text-center mb-8 pt-2">
+
+                <div class="text-center mb-7 pt-2">
                     <div class="w-16 h-16 bg-brand-amber rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
                         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="w-10 h-10"><path d="M22 7 5 42h10l7-15Z" fill="#1A2332"/><path d="M26 7l17 35H33l-7-15Z" fill="#1A2332"/><path d="M24 31l4 5-4 5-4-5Z" fill="#fff"/></svg>
                     </div>
                     <h1 class="text-2xl font-bold text-brand-navy tracking-tight">Agila Corp.</h1>
                     <p class="text-xs font-semibold text-brand-amber uppercase tracking-widest mt-1">Enterprise Management Platform</p>
-                    <p class="text-xs text-slate-500 mt-2">Centralized Executive Portal for Parent Company</p>
+                    <p id="auth-subtitle" class="text-xs text-slate-500 mt-2">Centralized Executive Portal for Parent Company</p>
                 </div>
 
-                <div id="login-error-msg" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-red-500 text-sm"></i>
-                    <span id="login-error-text">Invalid credentials.</span>
+                <!-- VIEW A: SIGN IN -->
+                <div id="auth-login-view">
+                    <div id="login-success-msg" class="hidden mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-lg flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-sm shrink-0"></i>
+                        <span id="login-success-text"></span>
+                    </div>
+                    <div id="login-error-msg" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-500 text-sm shrink-0"></i>
+                        <span id="login-error-text">Invalid credentials.</span>
+                    </div>
+
+                    <form id="login-form" onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Corporate Email Address</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                <input type="email" id="login-email" autocomplete="username" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" placeholder="Enter your corporate email" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter your password" class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" required>
+                                <button type="button" onclick="togglePasswordVisibility('login-password', 'password-toggle-icon')" aria-label="Toggle password visibility" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm">
+                                    <i id="password-toggle-icon" class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs">
+                            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="login-remember" class="rounded border-slate-300 text-brand-amber focus:ring-brand-amber">
+                                <span>Remember session</span>
+                            </label>
+                            <button type="button" onclick="forgotPassword()" class="text-brand-amber hover:underline font-medium">Forgot Password?</button>
+                        </div>
+
+                        <button type="submit" id="login-submit-btn" class="w-full py-3 bg-brand-navy hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span id="login-submit-label">Authenticate Portal Access</span>
+                            <i id="login-submit-icon" class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </form>
                 </div>
 
-                <form id="login-form" onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Corporate Email Address</label>
-                        <div class="relative">
-                            <i class="fa-regular fa-envelope absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                            <input type="email" id="login-email" autocomplete="off" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" placeholder="owner@bayanihan.ph" required>
+                <!-- VIEW B: FORGOT PASSWORD -->
+                <div id="auth-forgot-view" class="hidden">
+                    <h2 class="text-base font-bold text-brand-navy mb-1">Reset your password</h2>
+                    <p class="text-xs text-slate-500 mb-4">Enter your corporate email and we will send a password reset link if your account is registered.</p>
+
+                    <div id="forgot-status-msg" class="hidden mb-4 p-3 text-xs rounded-lg flex items-start gap-2">
+                        <i id="forgot-status-icon" class="fa-solid fa-circle-info text-sm mt-0.5 shrink-0"></i>
+                        <span id="forgot-status-text"></span>
+                    </div>
+
+                    <form id="forgot-form" onsubmit="submitPasswordReset(event)" novalidate class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Corporate Email Address</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                <input type="email" id="forgot-email" autocomplete="email" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" placeholder="Enter your corporate email" required>
+                            </div>
                         </div>
+
+                        <button type="submit" id="forgot-submit-btn" class="w-full py-3 bg-brand-navy hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span id="forgot-submit-label">Send reset link</span>
+                            <i id="forgot-submit-icon" class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-5 text-center">
+                        <button type="button" onclick="setAuthScreenMode('login')" class="text-xs font-semibold text-brand-amber hover:underline inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                            <span>Back to login</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIEW C: SET NEW PASSWORD (PASSWORD_RECOVERY) -->
+                <div id="auth-recovery-view" class="hidden">
+                    <h2 class="text-base font-bold text-brand-navy mb-1">Set new password</h2>
+                    <p class="text-xs text-slate-500 mb-4">Choose a strong new password (at least 8 characters) for your Super Admin account.</p>
+
+                    <div id="recovery-error-msg" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-500 text-sm mt-0.5 shrink-0"></i>
+                        <span id="recovery-error-text"></span>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                            <input type="password" id="login-password" autocomplete="new-password" placeholder="Enter your password" class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" required>
-                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm">
-                                <i id="password-toggle-icon" class="fa-regular fa-eye"></i>
-                            </button>
+                    <form id="recovery-form" onsubmit="handleRecoverySubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                <input type="password" id="recovery-password" minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters" class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" required>
+                                <button type="button" onclick="togglePasswordVisibility('recovery-password', 'recovery-toggle-icon')" aria-label="Toggle new password visibility" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm">
+                                    <i id="recovery-toggle-icon" class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="flex items-center justify-between text-xs">
-                        <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
-                            <input type="checkbox" id="login-remember" class="rounded border-slate-300 text-brand-amber focus:ring-brand-amber">
-                            <span>Remember session</span>
-                        </label>
-                        <a href="#" onclick="event.preventDefault(); forgotPassword()" class="text-brand-amber hover:underline font-medium">Forgot Password?</a>
-                    </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                <input type="password" id="recovery-confirm" minlength="8" autocomplete="new-password" placeholder="Re-enter your new password" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber/50 focus:border-brand-amber transition" required>
+                            </div>
+                        </div>
 
-                    <button type="submit" class="w-full py-3 bg-brand-navy hover:bg-slate-800 text-white font-semibold text-sm rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-                        <span>Authenticate Portal Access</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </button>
-                </form>
+                        <button type="submit" id="recovery-submit-btn" class="w-full py-3 bg-brand-navy hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span id="recovery-submit-label">Update Password</span>
+                            <i id="recovery-submit-icon" class="fa-solid fa-check text-xs"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-5 text-center">
+                        <button type="button" onclick="cancelPasswordRecovery()" class="text-xs font-semibold text-slate-500 hover:text-brand-navy hover:underline inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                            <span>Back to login</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
+        <!-- AUTHENTICATED APP SHELL (HIDDEN UNTIL AUTHENTICATED) -->
+        <div id="app-shell" class="hidden h-full w-full flex overflow-hidden">
         <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
         <!-- ========================================== -->
@@ -1109,6 +1195,7 @@
 
             </div>
         </main>
+        </div>
     </div>
 
     <!-- ========================================== -->
@@ -1317,6 +1404,9 @@
             dateRange: 'qtd',
             orderStatusTab: 'All',
             user: null,
+            isPasswordRecovery: false,
+            _chartsInitialized: false,
+            _signingOut: false,
             trendGranularity: 'auto',
             editingProductId: null,
             activeOrderId: null,
@@ -1399,6 +1489,32 @@
         const SUPABASE_URL = '%VITE_SUPABASE_URL%';
         const SUPABASE_ANON_KEY = '%VITE_SUPABASE_ANON_KEY%';
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Capture auth/recovery URL params before Supabase modifies location.hash
+        const _initialAuthRaw = ((location.hash || '').replace(/^#/, '') || (location.search || '').replace(/^\?/, ''));
+        const _initialAuthParams = new URLSearchParams(_initialAuthRaw);
+        const _initialAuthError = _initialAuthParams.get('error_description') || _initialAuthParams.get('error') || '';
+        const isAuthUrlState = () => {
+            const h = (location.hash || '').replace(/^#/, '');
+            return /^(access_token|refresh_token|provider_token|error|type)=/i.test(h) || /(^|&)type=recovery(&|$)/i.test(h) || /[?&](type=recovery|code=|error=)/i.test(location.search || '');
+        };
+        if (/(^|&)type=recovery(&|$)/i.test(_initialAuthRaw)) {
+            state.isPasswordRecovery = true;
+        }
+
+        sb.auth.onAuthStateChange((event) => {
+            if (event === 'PASSWORD_RECOVERY') {
+                state.isPasswordRecovery = true;
+                if (typeof clearAuthenticatedShell === 'function') {
+                    clearAuthenticatedShell('');
+                    setAuthScreenMode('recovery');
+                }
+            } else if (event === 'SIGNED_OUT') {
+                if (state.user && !state._signingOut && typeof clearAuthenticatedShell === 'function') {
+                    clearAuthenticatedShell('Your session has ended or expired. Please sign in again.');
+                }
+            }
+        });
 
         const orgKey = name => {
             const raw = String(name || '').trim();
@@ -1631,6 +1747,7 @@
         }
 
         function loadFilters() {
+            if (isAuthUrlState()) return;
             const raw = (location.hash || '').replace(/^#/, '');
             const params = new URLSearchParams(raw);
             const f = state.filters;
@@ -1663,6 +1780,7 @@
         }
 
         function saveFiltersToHash() {
+            if (!state.user || state.isPasswordRecovery || isAuthUrlState()) return;
             const f = state.filters;
             const params = new URLSearchParams();
             params.set('org', f.orgs.length ? f.orgs.join(',') : 'all');
@@ -1755,6 +1873,7 @@
         }
 
         async function loadData(showFeedback = false) {
+            if (!state.user || state.isPasswordRecovery) return;
             const seq = ++_loadSeq;
             state.loadStatus = 'loading';
             state.loadError = '';
@@ -1933,6 +2052,13 @@
             } catch (err) {
                 if (seq !== _loadSeq) return;
                 console.error('loadData failed', err);
+                try {
+                    const { data } = await sb.auth.getSession();
+                    if (!data || !data.session) {
+                        clearAuthenticatedShell('Your session expired. Please sign in again.');
+                        return;
+                    }
+                } catch (_) { /* ignore session check error */ }
                 state.loadStatus = 'error';
                 state.loadError = err.message || String(err);
                 renderOverview();
@@ -2964,16 +3090,24 @@
             showToast('Overview exported as CSV', 'success');
         }
 
+        window.addEventListener('hashchange', () => {
+            if (!state.user || state.isPasswordRecovery || isAuthUrlState()) return;
+            loadFilters();
+            renderAll();
+        });
+
         window.onload = function() {
             syncDateDropdownLabels();
-            loadFilters();
-            window.addEventListener('hashchange', () => { loadFilters(); renderAll(); });
-            if (window.Chart) initCharts();
-            renderOrgList();
-            renderAll();
-            applyRoleUI();
-            if (window.innerWidth < 1024) closeMobileSidebar();
-            updateNotifDot();
+            if (_initialAuthError) {
+                if (isAuthUrlState()) history.replaceState(null, '', window.location.pathname);
+                setAuthScreenMode('forgot');
+                showForgotStatus('This password reset link is invalid or has expired. Please request a new one.', 'error');
+                return;
+            }
+            if (state.isPasswordRecovery) {
+                setAuthScreenMode('recovery');
+                return;
+            }
             restoreSession();
             initGoogleSignIn();
         };
@@ -3098,46 +3232,140 @@
             setText('user-role-label', user.roleLabel || ROLES[state.currentRole]?.label || 'Authenticated User');
         }
 
+        function setAuthScreenMode(mode) {
+            const views = { login: 'auth-login-view', forgot: 'auth-forgot-view', recovery: 'auth-recovery-view' };
+            Object.entries(views).forEach(([k, id]) => {
+                const el = $(id);
+                if (el) el.classList.toggle('hidden', k !== mode);
+            });
+            const subtitles = {
+                login: 'Centralized Executive Portal for Parent Company',
+                forgot: 'Super Admin Password Recovery',
+                recovery: 'Create a New Portal Password',
+            };
+            setText('auth-subtitle', subtitles[mode] || subtitles.login);
+            if ($('login-error-msg')) $('login-error-msg').classList.add('hidden');
+            if ($('login-success-msg') && mode !== 'login') $('login-success-msg').classList.add('hidden');
+            if ($('recovery-error-msg')) $('recovery-error-msg').classList.add('hidden');
+            if (mode === 'forgot') {
+                if ($('forgot-status-msg')) $('forgot-status-msg').classList.add('hidden');
+                const typed = $('login-email') ? $('login-email').value.trim() : '';
+                if ($('forgot-email') && typed && !$('forgot-email').value) $('forgot-email').value = typed;
+                if ($('forgot-email')) setTimeout(() => $('forgot-email').focus(), 20);
+            } else if (mode === 'recovery') {
+                if ($('recovery-form')) $('recovery-form').reset();
+                if ($('recovery-password')) setTimeout(() => $('recovery-password').focus(), 20);
+            } else if (mode === 'login') {
+                if ($('login-email')) setTimeout(() => $('login-email').focus(), 20);
+            }
+        }
+
+        function showAuthenticatedShell() {
+            const shell = $('app-shell');
+            if (shell) shell.classList.remove('hidden');
+            syncDateDropdownLabels();
+            loadFilters();
+            if (window.Chart && !state._chartsInitialized) {
+                initCharts();
+                state._chartsInitialized = true;
+            }
+            applyRoleUI();
+            updateNotifDot();
+            if (window.innerWidth < 1024) closeMobileSidebar();
+            renderOrgList();
+            renderAll();
+            setTimeout(resizeCharts, 50);
+        }
+
+        function clearAuthenticatedShell(errorMsg = '', successMsg = '') {
+            state._signingOut = false;
+            state.user = null;
+            state.orders = []; state.orderItems = []; state.customers = []; state.products = []; state.suppliers = []; state.orgAdmins = [];
+            state.orgs = {}; state.orgList = []; state.orgIds = {};
+            state.cache = { revenueByOrg: [], monthly: [], orders: [], orderItems: [], customers: [], products: [], suppliers: [], orgAdmins: [] };
+            state.loadStatus = 'idle'; state.loadError = ''; state.lastSyncedAt = null;
+            setText('user-avatar', '--');
+            setText('user-display-name', 'Signed-in User');
+            setText('user-role-label', 'Role');
+            const shell = $('app-shell');
+            if (shell) shell.classList.add('hidden');
+            closeOverlay();
+            closeMobileSidebar();
+            if ($('login-form')) $('login-form').reset();
+            setAuthScreenMode('login');
+            if (errorMsg) showLoginError(errorMsg);
+            if (successMsg) showLoginSuccess(successMsg);
+            const login = $('screen-login');
+            if (login) {
+                login.classList.remove('hidden');
+                requestAnimationFrame(() => login.classList.remove('opacity-0'));
+            }
+        }
+
         function completeLogin(user, remember) {
             state.user = user;
-            sessionStorage.removeItem('bdhi_user'); localStorage.removeItem('bdhi_user');
-            (remember ? localStorage : sessionStorage).setItem('bdhi_user', JSON.stringify(user));
+            state.isPasswordRecovery = false;
+            sessionStorage.removeItem('agila_user'); localStorage.removeItem('agila_user');
+            localStorage.removeItem('bdhi_user'); sessionStorage.removeItem('bdhi_user');
+            (remember ? localStorage : sessionStorage).setItem('agila_user', JSON.stringify(user));
             applyUser(user);
             closeOverlay();
+            showAuthenticatedShell();
             const login = $('screen-login');
             login.classList.add('opacity-0');
             setTimeout(() => login.classList.add('hidden'), 300);
-            showToast(`Signed in as ${user.name} via ${user.provider === 'google' ? 'Google' : 'email'}`, 'success');
+            showToast(`Signed in as ${user.name}`, 'success');
         }
 
         async function restoreSession() {
+            if (state.isPasswordRecovery) return;
             try {
                 const { data } = await sb.auth.getSession();
                 const session = data && data.session;
-                if (!session) return;
+                if (!session || state.isPasswordRecovery) return;
                 const ok = await requireSuperAdmin();
-                if (!ok) return;
+                if (!ok || state.isPasswordRecovery) return;
                 const u = session.user;
                 const roleLabel = (u.user_metadata && u.user_metadata.role) || (u.app_metadata && u.app_metadata.role) || 'Super Admin';
                 state.user = { name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || nameFromEmail(u.email), email: u.email, provider: 'password', roleLabel };
                 applyUser(state.user);
+                showAuthenticatedShell();
                 $('screen-login').classList.add('hidden');
                 loadData();
-            } catch (_) { /* no session */ }
+            } catch (_) {
+                /* no active session — keep login screen only */
+            }
         }
 
         function showLoginError(msg) {
+            if ($('login-success-msg')) $('login-success-msg').classList.add('hidden');
             $('login-error-text').textContent = msg;
             $('login-error-msg').classList.remove('hidden');
+        }
+
+        function showLoginSuccess(msg) {
+            if ($('login-error-msg')) $('login-error-msg').classList.add('hidden');
+            if ($('login-success-text') && $('login-success-msg')) {
+                $('login-success-text').textContent = msg;
+                $('login-success-msg').classList.remove('hidden');
+            }
+        }
+
+        function setButtonLoading(btnId, labelId, iconId, loading, idleLabel, loadingLabel, idleIconCls) {
+            const btn = $(btnId), lbl = $(labelId), ic = $(iconId);
+            if (btn) btn.disabled = loading;
+            if (lbl) lbl.textContent = loading ? loadingLabel : idleLabel;
+            if (ic) ic.className = loading ? 'fa-solid fa-circle-notch fa-spin text-xs' : idleIconCls;
         }
 
         async function handleLogin(e) {
             e.preventDefault();
             const email = $('login-email').value.trim().toLowerCase();
             const pw = $('login-password').value;
-            if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith('PASTE')) return showLoginError('Add your Supabase publishable key to SUPABASE_ANON_KEY in index.html first.');
+            if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith('PASTE')) return showLoginError('Supabase publishable key is not configured.');
             $('login-error-msg').classList.add('hidden');
-            const btn = e.submitter; if (btn) btn.disabled = true;
+            if ($('login-success-msg')) $('login-success-msg').classList.add('hidden');
+            setButtonLoading('login-submit-btn', 'login-submit-label', 'login-submit-icon', true, 'Authenticate Portal Access', 'Signing in...', 'fa-solid fa-arrow-right text-xs');
             try {
                 const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
                 if (error) return showLoginError(error.message);
@@ -3147,66 +3375,155 @@
                 const roleLabel = (u.user_metadata && u.user_metadata.role) || (u.app_metadata && u.app_metadata.role) || 'Super Admin';
                 completeLogin({ name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || nameFromEmail(u.email), email: u.email, provider: 'password', roleLabel }, $('login-remember').checked);
                 loadData();
-            } finally { if (btn) btn.disabled = false; }
+            } catch (err) {
+                showLoginError('Network error while signing in. Please check your connection and try again.');
+            } finally {
+                setButtonLoading('login-submit-btn', 'login-submit-label', 'login-submit-icon', false, 'Authenticate Portal Access', 'Signing in...', 'fa-solid fa-arrow-right text-xs');
+            }
         }
 
         // Signs the user out again if the account is not a super admin
         async function requireSuperAdmin() {
             const { data, error } = await sb.rpc('is_super_admin');
             if (error || data !== true) {
+                state._signingOut = true;
                 await sb.auth.signOut();
+                state._signingOut = false;
                 showLoginError(error ? 'Could not verify admin access: ' + error.message : 'This account is not a Super Admin.');
                 return false;
             }
             return true;
         }
 
-        function logout() {
-            sb.auth.signOut();
+        async function logout() {
+            state._signingOut = true;
+            state.isPasswordRecovery = false;
+            localStorage.removeItem('agila_user'); sessionStorage.removeItem('agila_user');
             localStorage.removeItem('bdhi_user'); sessionStorage.removeItem('bdhi_user');
-            state.user = null;
-            state.orders = []; state.orderItems = []; state.customers = []; state.products = []; state.suppliers = []; state.orgAdmins = [];
-            state.orgs = {}; state.orgList = []; state.orgIds = {};
-            state.cache = { revenueByOrg: [], monthly: [], orders: [], orderItems: [], customers: [], products: [], suppliers: [], orgAdmins: [] };
-            state.loadStatus = 'idle'; state.loadError = ''; state.lastSyncedAt = null;
-            setText('user-avatar', '--');
-            setText('user-display-name', 'Signed-in User');
-            setText('user-role-label', 'Role');
-            renderOrgList();
-            renderAll();
-            closeOverlay();
-            $('login-form').reset();
-            $('login-error-msg').classList.add('hidden');
-            const login = $('screen-login');
-            login.classList.remove('hidden');
-            requestAnimationFrame(() => login.classList.remove('opacity-0'));
+            try { await sb.auth.signOut(); } catch (_) { /* ignore signOut error */ }
+            clearAuthenticatedShell();
             if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
         }
 
-        function togglePasswordVisibility() {
-            const pwd = $('login-password');
+        function togglePasswordVisibility(inputId = 'login-password', iconId = 'password-toggle-icon') {
+            const pwd = $(inputId), icon = $(iconId);
+            if (!pwd) return;
             const show = pwd.type === 'password';
             pwd.type = show ? 'text' : 'password';
-            $('password-toggle-icon').className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            if (icon) icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        }
+
+        function showForgotStatus(msg, tone = 'info') {
+            const box = $('forgot-status-msg'), icon = $('forgot-status-icon'), txt = $('forgot-status-text');
+            if (!box || !txt) return;
+            const cls = tone === 'error'
+                ? 'mb-4 p-3 text-xs rounded-lg flex items-start gap-2 bg-red-50 border border-red-200 text-red-700'
+                : 'mb-4 p-3 text-xs rounded-lg flex items-start gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+            box.className = cls;
+            if (icon) icon.className = tone === 'error' ? 'fa-solid fa-circle-exclamation text-red-500 text-sm mt-0.5 shrink-0' : 'fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5 shrink-0';
+            txt.textContent = msg;
         }
 
         function forgotPassword() {
-            const typed = $('login-email').value.trim();
-            openOverlay({
-                title: 'Reset your password',
-                subtitle: 'We will email a reset link to your corporate address.',
-                size: 'max-w-md',
-                body: `<form onsubmit="submitPasswordReset(event)" class="space-y-4">
-                    <input type="email" id="reset-email" required value="${esc(typed)}" placeholder="you@bayanihan.ph" class="${inputCls}">
-                    <div class="flex justify-end gap-3"><button type="button" onclick="closeOverlay()" class="${ghostBtn}">Cancel</button><button type="submit" class="${primaryBtn}">Send reset link</button></div>
-                </form>`
-            });
+            const typed = $('login-email') ? $('login-email').value.trim() : '';
+            if ($('forgot-email')) $('forgot-email').value = typed;
+            setAuthScreenMode('forgot');
         }
-        function submitPasswordReset(e) {
+
+        async function submitPasswordReset(e) {
             e.preventDefault();
-            const email = $('reset-email').value.trim();
-            closeOverlay();
-            showToast(`Password reset link sent to ${email}`, 'success');
+            const email = ($('forgot-email') ? $('forgot-email').value : '').trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return showForgotStatus('Please enter a valid email address.', 'error');
+            }
+            if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith('PASTE')) {
+                return showForgotStatus('Supabase publishable key is not configured.', 'error');
+            }
+
+            const portalUrl = window.location.origin + window.location.pathname;
+            setButtonLoading('forgot-submit-btn', 'forgot-submit-label', 'forgot-submit-icon', true, 'Send reset link', 'Sending...', 'fa-solid fa-paper-plane text-xs');
+            try {
+                const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: portalUrl });
+                if (error) {
+                    const msg = String(error.message || '');
+                    if (error.status === 429 || /rate limit|too many|security purposes/i.test(msg)) {
+                        return showForgotStatus('Too many reset requests. Please wait a minute and try again.', 'error');
+                    }
+                    if (/unable to validate|invalid.*email/i.test(msg)) {
+                        return showForgotStatus('Please enter a valid email address.', 'error');
+                    }
+                    if (/network|fetch/i.test(msg)) {
+                        return showForgotStatus('Network error. Please check your connection and try again.', 'error');
+                    }
+                }
+                showForgotStatus('If that email is registered, a reset link has been sent.', 'success');
+            } catch (_) {
+                showForgotStatus('Network error. Please check your connection and try again.', 'error');
+            } finally {
+                setButtonLoading('forgot-submit-btn', 'forgot-submit-label', 'forgot-submit-icon', false, 'Send reset link', 'Sending...', 'fa-solid fa-paper-plane text-xs');
+            }
+        }
+
+        function showRecoveryError(msg) {
+            if ($('recovery-error-text') && $('recovery-error-msg')) {
+                $('recovery-error-text').textContent = msg;
+                $('recovery-error-msg').classList.remove('hidden');
+            }
+        }
+
+        async function handleRecoverySubmit(e) {
+            e.preventDefault();
+            const password = $('recovery-password') ? $('recovery-password').value : '';
+            const confirm = $('recovery-confirm') ? $('recovery-confirm').value : '';
+            if ($('recovery-error-msg')) $('recovery-error-msg').classList.add('hidden');
+
+            if (password.length < 8) {
+                return showRecoveryError('Password must be at least 8 characters long.');
+            }
+            if (password !== confirm) {
+                return showRecoveryError('Passwords do not match. Please re-enter both fields.');
+            }
+
+            setButtonLoading('recovery-submit-btn', 'recovery-submit-label', 'recovery-submit-icon', true, 'Update Password', 'Updating password...', 'fa-solid fa-check text-xs');
+            try {
+                const { data, error } = await sb.auth.updateUser({ password });
+                if (error) {
+                    const msg = String(error.message || 'Unable to update password.');
+                    if (/session|jwt|expired|missing/i.test(msg)) {
+                        return showRecoveryError('This reset session has expired. Return to login and request a new reset link.');
+                    }
+                    return showRecoveryError(msg);
+                }
+
+                state.isPasswordRecovery = false;
+                if (isAuthUrlState()) history.replaceState(null, '', window.location.pathname);
+
+                const u = data && data.user;
+                const ok = u ? await requireSuperAdmin() : false;
+                if (ok && u) {
+                    const roleLabel = (u.user_metadata && u.user_metadata.role) || (u.app_metadata && u.app_metadata.role) || 'Super Admin';
+                    completeLogin({ name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || nameFromEmail(u.email), email: u.email, provider: 'password', roleLabel }, false);
+                    loadData();
+                    showToast('Password updated successfully.', 'success');
+                } else {
+                    state._signingOut = true;
+                    try { await sb.auth.signOut(); } catch (_) { /* ignore */ }
+                    clearAuthenticatedShell('', 'Password updated. Sign in with your new password.');
+                }
+            } catch (_) {
+                showRecoveryError('Network error while updating password. Please try again.');
+            } finally {
+                setButtonLoading('recovery-submit-btn', 'recovery-submit-label', 'recovery-submit-icon', false, 'Update Password', 'Updating password...', 'fa-solid fa-check text-xs');
+            }
+        }
+
+        async function cancelPasswordRecovery() {
+            state.isPasswordRecovery = false;
+            state._signingOut = true;
+            if (isAuthUrlState()) history.replaceState(null, '', window.location.pathname);
+            try { await sb.auth.signOut(); } catch (_) { /* ignore */ }
+            state._signingOut = false;
+            clearAuthenticatedShell();
         }
 
         function loadGoogleScript() {
