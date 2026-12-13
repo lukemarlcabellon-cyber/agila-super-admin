@@ -116,10 +116,12 @@
             </div>
         </div>
 
+        <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
         <!-- ========================================== -->
         <!-- LEFT APPLICATION SIDEBAR -->
         <!-- ========================================== -->
-        <aside id="sidebar" class="w-64 bg-brand-navy text-white flex flex-col justify-between transition-all duration-300 z-30 shrink-0">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 -translate-x-full lg:static lg:translate-x-0 w-64 bg-brand-navy text-white flex flex-col justify-between transition-all duration-300 shrink-0">
             <div>
                 <!-- Company Header -->
                 <div id="sidebar-header" class="p-4 border-b border-slate-700/50 flex items-center justify-between">
@@ -222,21 +224,24 @@
         <main class="flex-1 flex flex-col h-full min-w-0 bg-brand-warmBg overflow-hidden relative">
             
             <!-- TOP BAR HEADER -->
-            <header class="h-16 border-b border-slate-200 glass-header px-6 flex items-center justify-between shrink-0 z-20">
-                <!-- Left Header: Breadcrumbs & Scope Indicator -->
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
-                        <span class="hover:text-brand-navy cursor-pointer" onclick="navigateTo('overview')">Agila Console</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-                        <span id="breadcrumb-active" class="text-brand-navy font-bold">Group Overview</span>
+            <header class="h-14 sm:h-16 border-b border-slate-200 glass-header px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20">
+                <!-- Left Header: Mobile Drawer Trigger, Breadcrumbs & Scope Indicator -->
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <button type="button" onclick="openMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-brand-navy hover:bg-slate-100 rounded-lg transition shrink-0">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                    <div class="flex items-center gap-2 text-xs font-medium text-slate-500 min-w-0">
+                        <span class="hidden sm:inline hover:text-brand-navy cursor-pointer" onclick="navigateTo('overview')">Agila Console</span>
+                        <i class="hidden sm:inline fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                        <span id="breadcrumb-active" class="text-brand-navy font-bold truncate">Group Overview</span>
                     </div>
-                    <span id="header-scope-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                    <span id="header-scope-badge" class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
                         Scope: All Organizations
                     </span>
                 </div>
 
                 <!-- Right Header Tools -->
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5 sm:gap-4 shrink-0">
                     <!-- Global Search -->
                     <div class="relative hidden md:block w-64">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
@@ -260,7 +265,7 @@
                     </div>
 
                     <!-- Customer Storefront Preview Action -->
-                    <button onclick="openStorefrontPreviewModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Preview isolated customer storefront">
+                    <button onclick="openStorefrontPreviewModal()" class="px-2.5 sm:px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Preview isolated customer storefront">
                         <i class="fa-solid fa-store text-brand-amber"></i>
                         <span class="hidden sm:inline">Storefront Preview</span>
                     </button>
@@ -272,70 +277,72 @@
                     </button>
 
                     <!-- User Profile Dropdown -->
-                    <div class="relative flex items-center gap-3 border-l border-slate-200 pl-4">
-                        <div id="user-avatar" class="w-8 h-8 rounded-full bg-slate-800 text-amber-400 font-bold text-xs flex items-center justify-center border border-amber-400 shadow-sm overflow-hidden">
-                            --
-                        </div>
-                        <div class="hidden xl:block text-left">
-                            <div id="user-display-name" class="text-xs font-bold text-brand-navy leading-tight">Signed-in User</div>
-                            <div id="user-role-label" class="text-[10px] text-slate-500 font-medium">Role</div>
-                        </div>
-                        <button onclick="openAccountMenu()" aria-label="Account menu" class="text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-chevron-down"></i>
+                    <div class="relative flex items-center gap-1.5 sm:gap-3 border-l border-slate-200 pl-2 sm:pl-4">
+                        <button type="button" onclick="openAccountMenu()" aria-label="Account menu" class="flex items-center gap-1.5 sm:gap-3 text-left rounded-lg hover:bg-slate-100 p-0.5 transition">
+                            <div id="user-avatar" class="w-8 h-8 rounded-full bg-slate-800 text-amber-400 font-bold text-xs flex items-center justify-center border border-amber-400 shadow-sm overflow-hidden">
+                                --
+                            </div>
+                            <div class="hidden xl:block text-left">
+                                <div id="user-display-name" class="text-xs font-bold text-brand-navy leading-tight">Signed-in User</div>
+                                <div id="user-role-label" class="text-[10px] text-slate-500 font-medium">Role</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px] sm:text-xs"></i>
                         </button>
                     </div>
                 </div>
             </header>
 
             <!-- CONTENT DISPLAY CONTAINER -->
-            <div class="flex-1 overflow-y-auto p-6 custom-scrollbar" id="content-viewport">
-                <div id="ops-readonly-banner" class="hidden mb-6 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2"><i class="fa-solid fa-eye"></i><span><b>Monitoring view.</b> Products, stock and orders are managed by each organization's admin. Use the scope switcher to drill into one organization.</span></div>
+            <div class="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar" id="content-viewport">
+                <div id="ops-readonly-banner" class="hidden mb-4 sm:mb-6 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2"><i class="fa-solid fa-eye"></i><span><b>Monitoring view.</b> Products, stock and orders are managed by each organization's admin. Use the scope switcher to drill into one organization.</span></div>
                 
                 <!-- ========================================== -->
                 <!-- VIEW 1: GROUP OVERVIEW DASHBOARD -->
                 <!-- ========================================== -->
-                <div id="view-overview" class="view-panel space-y-5">
+                <div id="view-overview" class="view-panel space-y-3.5 sm:space-y-5">
                     <!-- Title & Welcome Header -->
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                         <div class="min-w-0">
-                            <h1 class="text-xl font-bold text-brand-navy flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-bold text-brand-navy flex flex-wrap items-center gap-2">
                                 <span>Group Executive Overview</span>
-                                <span id="overview-header-scope-pill" class="px-2 py-0.5 text-xs bg-amber-100 text-amber-800 font-semibold rounded-md border border-amber-200">Consolidated</span>
+                                <span id="overview-header-scope-pill" class="px-2 py-0.5 text-[11px] sm:text-xs bg-amber-100 text-amber-800 font-semibold rounded-md border border-amber-200">Consolidated</span>
                             </h1>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 mt-1">
                                 <span>Live cross-organizational metrics computed from read-only views.</span>
                                 <span id="overview-sync-status" class="text-[11px] font-medium text-slate-400"></span>
                             </div>
                         </div>
                         <!-- Quick Action Bar -->
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="loadLiveData(true)" id="overview-refresh-btn" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"><i class="fa-solid fa-arrows-rotate text-slate-500"></i> <span>Refresh</span></button>
-                            <button type="button" onclick="exportOverviewCSV()" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"><i class="fa-solid fa-file-csv text-emerald-600"></i> <span>Export CSV</span></button>
-                            <button type="button" onclick="navigateTo('users')" class="super-only px-3 py-2 bg-brand-navy hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-user-shield text-amber-400"></i> Manage Admins</button>
-                            <button type="button" onclick="navigateTo('comparison')" class="super-only px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-code-compare text-slate-500"></i> Compare Orgs</button>
-                            <button type="button" onclick="navigateTo('audit')" class="super-only px-3 py-2 bg-brand-amberLight hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg text-xs font-semibold flex items-center gap-2 transition"><i class="fa-solid fa-clipboard-list text-amber-700"></i> Audit Log</button>
-                            <button type="button" onclick="openAddProductModal()" class="ops-write px-3 py-2 bg-brand-navy hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-plus text-amber-400"></i> Add Product</button>
-                            <button type="button" onclick="openStockDrawer()" class="ops-write px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-boxes-packing text-slate-500"></i> Stock Movement</button>
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                            <button type="button" onclick="loadLiveData(true)" id="overview-refresh-btn" class="px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition shadow-sm"><i class="fa-solid fa-arrows-rotate text-slate-500"></i> <span>Refresh</span></button>
+                            <button type="button" onclick="exportOverviewCSV()" class="px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition shadow-sm"><i class="fa-solid fa-file-csv text-emerald-600"></i> <span>Export CSV</span></button>
+                            <button type="button" onclick="navigateTo('users')" class="super-only px-2.5 sm:px-3 py-2 bg-brand-navy hover:bg-slate-800 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-user-shield text-amber-400"></i> <span>Manage Admins</span></button>
+                            <button type="button" onclick="navigateTo('comparison')" class="super-only px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-code-compare text-slate-500"></i> <span>Compare Orgs</span></button>
+                            <button type="button" onclick="navigateTo('audit')" class="super-only col-span-2 sm:col-span-1 px-2.5 sm:px-3 py-2 bg-brand-amberLight hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition"><i class="fa-solid fa-clipboard-list text-amber-700"></i> <span>Audit Log</span></button>
+                            <button type="button" onclick="openAddProductModal()" class="ops-write px-2.5 sm:px-3 py-2 bg-brand-navy hover:bg-slate-800 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-plus text-amber-400"></i> <span>Add Product</span></button>
+                            <button type="button" onclick="openStockDrawer()" class="ops-write px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-boxes-packing text-slate-500"></i> <span>Stock Movement</span></button>
                         </div>
                     </div>
 
                     <!-- Unified Filter Bar -->
-                    <div id="overview-filter-bar" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                        <div class="flex flex-wrap items-center gap-2.5">
+                    <div id="overview-filter-bar" class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5 sm:space-y-3">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
                             <!-- Org Multi-select Dropdown -->
-                            <div class="relative" id="ov-org-picker">
-                                <button type="button" id="ov-org-btn" onclick="toggleOverviewOrgMenu()" aria-haspopup="true" aria-expanded="false" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-2 transition">
-                                    <i class="fa-solid fa-building text-brand-amber"></i>
-                                    <span id="ov-org-btn-label">All Organizations</span>
-                                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                            <div class="relative col-span-2 sm:col-span-1" id="ov-org-picker">
+                                <button type="button" id="ov-org-btn" onclick="toggleOverviewOrgMenu()" aria-haspopup="true" aria-expanded="false" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center justify-between sm:justify-start gap-2 transition">
+                                    <span class="flex items-center gap-2 min-w-0">
+                                        <i class="fa-solid fa-building text-brand-amber shrink-0"></i>
+                                        <span id="ov-org-btn-label" class="truncate">All Organizations</span>
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
                                 </button>
-                                <div id="ov-org-menu" class="hidden absolute left-0 top-10 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1">
+                                <div id="ov-org-menu" class="hidden absolute left-0 top-10 w-full sm:w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1">
                                     <!-- Populated dynamically from loaded data -->
                                 </div>
                             </div>
 
                             <!-- Period Select -->
-                            <select id="ov-period" aria-label="Overview period" onchange="handleOverviewPeriodChange(this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber">
+                            <select id="ov-period" aria-label="Overview period" onchange="handleOverviewPeriodChange(this.value)" class="w-full sm:w-auto bg-slate-50 border border-slate-300 rounded-lg px-2.5 sm:px-3 py-2 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber">
                                 <option value="today">Today</option>
                                 <option value="l7">Last 7 days</option>
                                 <option value="l30">Last 30 days</option>
@@ -347,30 +354,31 @@
                                 <option value="custom">Custom</option>
                             </select>
 
-                            <!-- Inline Custom Date Inputs -->
-                            <div id="ov-custom-dates" class="hidden flex flex-wrap items-center gap-1.5">
-                                <input type="date" id="ov-from" aria-label="Custom start date" onchange="handleOverviewCustomDates()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-brand-navy">
-                                <span class="text-xs text-slate-400">to</span>
-                                <input type="date" id="ov-to" aria-label="Custom end date" onchange="handleOverviewCustomDates()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-brand-navy">
-                            </div>
-
                             <!-- Compare Mode -->
-                            <select id="ov-compare" aria-label="Comparison period" onchange="handleOverviewCompareChange(this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber">
+                            <select id="ov-compare" aria-label="Comparison period" onchange="handleOverviewCompareChange(this.value)" class="w-full sm:w-auto bg-slate-50 border border-slate-300 rounded-lg px-2.5 sm:px-3 py-2 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber">
                                 <option value="off">Compare: Off</option>
                                 <option value="prev">Compare: Previous period</option>
                                 <option value="yoy">Compare: Same period last year</option>
                             </select>
 
-                            <!-- Metric Picker -->
-                            <div id="ov-metric-picker" role="group" aria-label="Overview chart metric" class="flex flex-wrap bg-slate-100 p-1 rounded-lg text-xs font-semibold gap-0.5 ml-auto">
-                                <button type="button" data-ov-metric="revenue" onclick="setOverviewMetric('revenue')" class="px-2.5 py-1 rounded-md transition">Revenue</button>
-                                <button type="button" data-ov-metric="orders" onclick="setOverviewMetric('orders')" class="px-2.5 py-1 rounded-md transition">Orders</button>
-                                <button type="button" data-ov-metric="aov" onclick="setOverviewMetric('aov')" class="px-2.5 py-1 rounded-md transition">Avg Order Value</button>
-                                <button type="button" data-ov-metric="units" onclick="setOverviewMetric('units')" class="px-2.5 py-1 rounded-md transition">Units Sold</button>
-                                <button type="button" data-ov-metric="customers" onclick="setOverviewMetric('customers')" class="px-2.5 py-1 rounded-md transition">Customers</button>
+                            <!-- Inline Custom Date Inputs -->
+                            <div id="ov-custom-dates" class="hidden col-span-2 flex flex-wrap items-center gap-1.5">
+                                <input type="date" id="ov-from" aria-label="Custom start date" onchange="handleOverviewCustomDates()" class="flex-1 sm:flex-initial bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-brand-navy">
+                                <span class="text-xs text-slate-400">to</span>
+                                <input type="date" id="ov-to" aria-label="Custom end date" onchange="handleOverviewCustomDates()" class="flex-1 sm:flex-initial bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-brand-navy">
                             </div>
 
-                            <button type="button" onclick="resetOverviewFilters()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-brand-navy hover:bg-slate-100 rounded-lg transition">Reset</button>
+                            <!-- Metric Picker + Reset -->
+                            <div class="col-span-2 sm:col-span-1 flex items-center gap-2 lg:ml-auto w-full lg:w-auto">
+                                <div id="ov-metric-picker" role="group" aria-label="Overview chart metric" class="flex flex-nowrap overflow-x-auto bg-slate-100 p-1 rounded-lg text-[11px] sm:text-xs font-semibold gap-0.5 flex-1 lg:flex-initial custom-scrollbar">
+                                    <button type="button" data-ov-metric="revenue" onclick="setOverviewMetric('revenue')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition">Revenue</button>
+                                    <button type="button" data-ov-metric="orders" onclick="setOverviewMetric('orders')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition">Orders</button>
+                                    <button type="button" data-ov-metric="aov" onclick="setOverviewMetric('aov')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition">Avg Order Value</button>
+                                    <button type="button" data-ov-metric="units" onclick="setOverviewMetric('units')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition">Units Sold</button>
+                                    <button type="button" data-ov-metric="customers" onclick="setOverviewMetric('customers')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition">Customers</button>
+                                </div>
+                                <button type="button" onclick="resetOverviewFilters()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 hover:text-brand-navy hover:bg-slate-100 rounded-lg shrink-0 transition">Reset</button>
+                            </div>
                         </div>
 
                         <!-- Active Filter Chips -->
@@ -382,10 +390,10 @@
                     <div id="overview-error-banner" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 flex flex-wrap items-center justify-between gap-3"></div>
 
                     <!-- Executive KPI Cards (Dynamically Rendered) -->
-                    <div id="overview-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                    <div id="overview-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
 
                     <!-- Organization Summary Cards (Rendered in a Loop from Loaded Data) -->
-                    <div id="overview-org-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                    <div id="overview-org-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-5"></div>
 
                     <!-- Charts Grid Section -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -2293,7 +2301,7 @@
                 const y = (h - pad) - ((v - min) / span) * (h - pad * 2);
                 return `${x.toFixed(1)},${y.toFixed(1)}`;
             }).join(' ');
-            return `<svg viewBox="0 0 ${w} ${h}" class="w-16 h-5 shrink-0" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${coords}"/></svg>`;
+            return `<svg viewBox="0 0 ${w} ${h}" class="w-10 sm:w-16 h-4 sm:h-5 shrink-0" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${coords}"/></svg>`;
         }
 
         function renderFilterBar(overview) {
@@ -2461,16 +2469,16 @@
             ];
 
             el.innerHTML = cards.map(c => `
-                <button type="button" onclick="${c.onclick}" title="${esc(c.title)}" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-brand-amber/60 hover:shadow-md transition shadow-xs flex flex-col justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-brand-amber">
-                    <div class="flex justify-between items-start gap-2 w-full">
-                        <span class="text-xs font-medium text-slate-500">${esc(c.label)}</span>
+                <button type="button" onclick="${c.onclick}" title="${esc(c.title)}" class="text-left bg-white p-3 sm:p-4 rounded-xl border border-slate-200 hover:border-brand-amber/60 hover:shadow-md transition shadow-xs flex flex-col justify-between gap-1.5 sm:gap-2 min-w-0 focus:outline-none focus:ring-2 focus:ring-brand-amber">
+                    <div class="flex justify-between items-start gap-1.5 w-full">
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">${esc(c.label)}</span>
                         ${c.badgeHtml}
                     </div>
-                    <div class="flex items-end justify-between gap-2 w-full">
-                        <div class="text-2xl font-bold text-brand-navy truncate">${esc(c.value)}</div>
+                    <div class="flex items-end justify-between gap-1.5 w-full">
+                        <div class="text-base sm:text-2xl font-bold text-brand-navy truncate">${esc(c.value)}</div>
                         ${c.spark}
                     </div>
-                    <p class="text-[11px] text-slate-400 truncate w-full">${esc(c.sub)}</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate w-full">${esc(c.sub)}</p>
                 </button>`).join('');
         }
 
@@ -2964,7 +2972,7 @@
             renderOrgList();
             renderAll();
             applyRoleUI();
-            if (window.innerWidth < 1024) toggleSidebarCollapse();
+            if (window.innerWidth < 1024) closeMobileSidebar();
             updateNotifDot();
             restoreSession();
             initGoogleSignIn();
@@ -3000,6 +3008,7 @@
                 data: 'Data Integration'
             };
             document.getElementById('breadcrumb-active').innerText = breadcrumbMap[viewId] || 'Console';
+            if (window.innerWidth < 1024) closeMobileSidebar();
             setTimeout(resizeCharts, 0);
             updateReadonlyBanner();
         }
@@ -3260,7 +3269,22 @@
         }
 
         // ---------- Sidebar, organization & role ----------
+        function openMobileSidebar() {
+            const sb = $('sidebar'), bd = $('sidebar-backdrop');
+            if (!sb) return;
+            if (state.isSidebarCollapsed) toggleSidebarCollapse();
+            sb.classList.remove('-translate-x-full');
+            if (bd) bd.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            const sb = $('sidebar'), bd = $('sidebar-backdrop');
+            if (sb && window.innerWidth < 1024) sb.classList.add('-translate-x-full');
+            if (bd) bd.classList.add('hidden');
+        }
+
         function toggleSidebarCollapse() {
+            if (window.innerWidth < 1024) return closeMobileSidebar();
             state.isSidebarCollapsed = !state.isSidebarCollapsed;
             const c = state.isSidebarCollapsed;
             const sb = $('sidebar');
@@ -3310,6 +3334,7 @@
             }
 
             if (!silent) showToast(`Data Scope Context switched to: ${orgId === 'all' ? 'All Organizations' : getOrgMeta(orgId).name}`, 'info');
+            if (window.innerWidth < 1024) closeMobileSidebar();
             renderOrgList();
             renderAll();
         }
@@ -4167,6 +4192,7 @@
             if ($('overlay-generic')) return closeOverlay();
             STATIC_OVERLAYS.forEach(id => $(id).classList.add('hidden'));
             $('org-dropdown-menu').classList.add('hidden');
+            closeMobileSidebar();
             if ($('ov-org-menu')) {
                 $('ov-org-menu').classList.add('hidden');
                 if ($('ov-org-btn')) $('ov-org-btn').setAttribute('aria-expanded', 'false');
