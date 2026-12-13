@@ -337,6 +337,23 @@ Deno.serve(async (req) => {
       return json({ ok: true, org, table, eventType })
     }
   }
+  if (table === 'suppliers') {
+    const { data: existing } = await admin
+      .from('suppliers')
+      .select('id')
+      .eq('organization_id', orgId)
+      .eq('name', record.name)
+      .maybeSingle()
+    if (existing) {
+      delete record.id
+      const { error } = await admin.from('suppliers').update(record).eq('id', existing.id)
+      if (error) {
+        console.error('[sync-org-data]', org, table, error.message)
+        return json({ error: error.message }, 500)
+      }
+      return json({ ok: true, org, table, eventType })
+    }
+  }
   if (table === 'orders') {
     record.subscription_id = null
     record.discount_amount ??= 0
