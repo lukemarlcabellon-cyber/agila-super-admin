@@ -1058,7 +1058,15 @@
                     </div>
                     <!-- Organization Summary Table -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-5 space-y-4">
-                        <h3 class="font-bold text-sm text-brand-navy">Organization Administrator Assignments</h3>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-sm text-brand-navy">Organization Administrator Assignments</h3>
+                                <p id="admins-staff-summary" class="text-[11px] text-slate-500 mt-0.5">Loading organization sync status...</p>
+                            </div>
+                            <button type="button" onclick="loadData(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 self-start sm:self-auto transition">
+                                <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Refresh Sync View
+                            </button>
+                        </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
@@ -1066,55 +1074,13 @@
                                         <th class="p-3">Organization Name</th>
                                         <th class="p-3">Assigned Administrator</th>
                                         <th class="p-3">Admin Email</th>
-                                        <th class="p-3">Staff Accounts Count</th>
+                                        <th class="p-3">Staff Accounts</th>
                                         <th class="p-3">Status</th>
-                                        <th class="p-3">Last Activity</th>
+                                        <th class="p-3">Last Activity & Sync</th>
                                         <th class="p-3 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr>
-                                        <td class="p-3 font-bold text-brand-navy flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-kape-main"></span> Kape Alpas
-                                        </td>
-                                        <td class="p-3 font-semibold text-slate-800">Maria Santos</td>
-                                        <td class="p-3 text-slate-500">maria.s@kapealpas.ph</td>
-                                        <td class="p-3 text-slate-700 font-medium">14 Staff Users</td>
-                                        <td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-full">Active</span></td>
-                                        <td class="p-3 text-slate-400">5 mins ago</td>
-                                        <td class="p-3 text-right">
-                                            <button onclick="openReplaceAdmin('kape')" class="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] font-bold rounded">Replace Admin</button>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="p-3 font-bold text-brand-navy flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-likha-main"></span> Sinag Apparel
-                                        </td>
-                                        <td class="p-3 font-semibold text-slate-800">Juan Dela Cruz</td>
-                                        <td class="p-3 text-slate-500">juan.c@sinagapparel.ph</td>
-                                        <td class="p-3 text-slate-700 font-medium">22 Staff Users</td>
-                                        <td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-full">Active</span></td>
-                                        <td class="p-3 text-slate-400">12 mins ago</td>
-                                        <td class="p-3 text-right">
-                                            <button onclick="openReplaceAdmin('likha')" class="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] font-bold rounded">Replace Admin</button>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="p-3 font-bold text-brand-navy flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-pinoytech-main"></span> PinoyTech Solutions
-                                        </td>
-                                        <td class="p-3 font-semibold text-slate-800">Tech Ops Team</td>
-                                        <td class="p-3 text-slate-500">admin@pinoytech.ph</td>
-                                        <td class="p-3 text-slate-700 font-medium">18 Staff Users</td>
-                                        <td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-full">Active</span></td>
-                                        <td class="p-3 text-slate-400">1 hour ago</td>
-                                        <td class="p-3 text-right">
-                                            <button onclick="openReplaceAdmin('pinoytech')" class="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] font-bold rounded">Replace Admin</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="admins-sync-tbody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1153,42 +1119,35 @@
                         </button>
                     </div>
 
-                    <!-- Data Sources Health Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-bold text-xs text-brand-navy">ERP Core Database</span>
-                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Healthy</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">Last Sync: Just Now</div>
-                            <div class="text-[10px] text-slate-400 mt-1">Record Count: 452,100</div>
-                        </div>
+                    <!-- Live Organization Data Sources Health Cards -->
+                    <div id="data-sync-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-bold text-xs text-brand-navy">Kape Alpas POS</span>
-                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Healthy</span>
+                    <!-- Recent Sync History -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-sm text-brand-navy">Recent Webhook Sync History</h3>
+                                <p class="text-[11px] text-slate-500">Latest webhook deliveries recorded by org-sync-webhook, sync-org-data, and admin-org-dispatch</p>
                             </div>
-                            <div class="text-[11px] text-slate-500">Last Sync: 2 mins ago</div>
-                            <div class="text-[10px] text-slate-400 mt-1">Record Count: 128,400</div>
+                            <button type="button" onclick="loadData(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Refresh
+                            </button>
                         </div>
-
-                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-bold text-xs text-brand-navy">Sinag Shopify Sync</span>
-                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Healthy</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">Last Sync: 5 mins ago</div>
-                            <div class="text-[10px] text-slate-400 mt-1">Record Count: 94,800</div>
-                        </div>
-
-                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-bold text-xs text-brand-navy">PinoyTech IoT Hub</span>
-                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Healthy</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">Last Sync: Realtime</div>
-                            <div class="text-[10px] text-slate-400 mt-1">Record Count: 228,900</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                        <th class="p-3">When</th>
+                                        <th class="p-3">Organization</th>
+                                        <th class="p-3">Source Function</th>
+                                        <th class="p-3">Event</th>
+                                        <th class="p-3">Records</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3">Detail</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-sync-history-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -1462,6 +1421,15 @@
             orders: [],
             orderItems: [],
             orgAdmins: [],
+            orgAdminSync: [],
+            orgStaffSync: [],
+            orgSyncStatus: [],
+            orgSyncHistory: [],
+            dbAudit: [],
+            dbAuditError: '',
+            orgSyncNote: '',
+            expandedOrgStaff: {},
+            syncingOrg: {},
         };
 
         let _loadSeq = 0;
@@ -1882,7 +1850,7 @@
             renderOverview();
 
             try {
-                const [revRes, monthlyRes, ordersRes, itemsRes, customersRes, productsRes, suppliersRes, adminsRes] = await Promise.all([
+                const [revRes, monthlyRes, ordersRes, itemsRes, customersRes, productsRes, suppliersRes, adminsRes, syncAdminRes, syncStaffRes, syncStatusRes, syncHistRes, dbAuditRes] = await Promise.all([
                     fetchAllPages('admin_revenue_by_org'),
                     fetchAllPages('admin_monthly_revenue'),
                     fetchAllPages('admin_all_orders', { orderCol: 'placed_at', ascending: false }),
@@ -1891,6 +1859,11 @@
                     fetchAllPages('admin_all_products'),
                     fetchAllPages('admin_suppliers', { orderCol: 'supplier_name', ascending: true }),
                     fetchAllPages('admin_org_admins').catch(err => ({ rows: [], truncated: false, softError: err })),
+                    sb.from('org_admin_sync').select('*').order('organization_name'),
+                    sb.from('org_staff_sync').select('*').order('name'),
+                    sb.from('org_sync_status').select('*').order('source_name'),
+                    sb.from('org_sync_history').select('*').order('created_at', { ascending: false }).limit(40),
+                    sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(500),
                 ]);
                 if (seq !== _loadSeq) return;
 
@@ -2037,6 +2010,33 @@
                 } else {
                     state.adminsNote = '';
                     state.orgAdmins = adminsRes.rows || [];
+                }
+
+                if (syncAdminRes.error) {
+                    state.orgSyncNote = 'Sync tables not ready: ' + syncAdminRes.error.message + '. Run supabase/agila_org_sync_schema.sql in Agila Corp SQL Editor.';
+                    state.orgAdminSync = [];
+                } else {
+                    state.orgSyncNote = '';
+                    state.orgAdminSync = syncAdminRes.data || [];
+                }
+                state.orgStaffSync = syncStaffRes.error ? [] : (syncStaffRes.data || []);
+                state.orgSyncStatus = syncStatusRes.error ? [] : (syncStatusRes.data || []);
+                state.orgSyncHistory = syncHistRes.error ? [] : (syncHistRes.data || []);
+
+                if (dbAuditRes.error) {
+                    state.dbAuditError = dbAuditRes.error.message;
+                    state.dbAudit = [];
+                } else {
+                    state.dbAuditError = '';
+                    state.dbAudit = (dbAuditRes.data || []).map(a => ({
+                        id: a.id,
+                        at: fmtDateTime(a.created_at),
+                        who: a.actor_email ? `${a.actor_email} (${a.actor_role || 'Super Admin'})` : (a.actor_role || 'Super Admin'),
+                        org: orgKey(a.org_slug) || a.org_slug || 'all',
+                        action: a.action,
+                        detail: a.detail,
+                        source: 'db',
+                    }));
                 }
 
                 // Hide comparison metrics not backed by DB columns
@@ -3281,6 +3281,8 @@
             state._signingOut = false;
             state.user = null;
             state.orders = []; state.orderItems = []; state.customers = []; state.products = []; state.suppliers = []; state.orgAdmins = [];
+            state.orgAdminSync = []; state.orgStaffSync = []; state.orgSyncStatus = []; state.orgSyncHistory = []; state.dbAudit = [];
+            state.dbAuditError = ''; state.orgSyncNote = ''; state.expandedOrgStaff = {}; state.syncingOrg = {};
             state.orgs = {}; state.orgList = []; state.orgIds = {};
             state.cache = { revenueByOrg: [], monthly: [], orders: [], orderItems: [], customers: [], products: [], suppliers: [], orgAdmins: [] };
             state.loadStatus = 'idle'; state.loadError = ''; state.lastSyncedAt = null;
@@ -3677,6 +3679,7 @@
             renderOrdersTable();
             renderPartnersTables();
             renderOrgAdmins();
+            renderDataSyncView();
             renderReportsMetrics();
             renderComparisonChart();
             renderAudit();
@@ -4234,24 +4237,30 @@
         }
         function logAudit(action, detail, org = state.currentOrgScope) {
             const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-            state.audit.unshift({ at: `${todayLabel()}, ${t}`, who: ROLES[state.currentRole].title, org, action, detail });
+            state.audit.unshift({ at: `${todayLabel()}, ${t}`, who: (state.user && state.user.email) || ROLES[state.currentRole].title, org, action, detail, source: 'local' });
             renderAudit();
+        }
+        function getCombinedAuditRows() {
+            return state.dbAudit.length && !state.dbAuditError ? [...state.audit, ...state.dbAudit] : [...state.audit];
         }
         function renderAudit() {
             const q = ($('audit-search').value || '').trim().toLowerCase();
-            const rows = state.audit.filter(a => !q || `${a.who} ${a.action} ${a.detail}`.toLowerCase().includes(q));
-            $('audit-table-body').innerHTML = rows.length ? rows.map(a => `
+            const rows = getCombinedAuditRows().filter(a => !q || `${a.who} ${a.action} ${a.detail}`.toLowerCase().includes(q));
+            const fallbackNotice = state.dbAuditError
+                ? `<tr><td colspan="5" class="p-3 text-xs text-amber-800 bg-amber-50 border-b border-amber-200">Showing in-memory fallback audit log (${esc(state.dbAuditError)}).</td></tr>`
+                : '';
+            $('audit-table-body').innerHTML = fallbackNotice + (rows.length ? rows.map(a => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5 text-slate-400 whitespace-nowrap">${esc(a.at)}</td>
                     <td class="p-3.5 font-semibold text-slate-800">${esc(a.who)}</td>
                     <td class="p-3.5">${a.org === 'all' ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded uppercase bg-amber-100 text-amber-800">group</span>' : orgTag(a.org)}</td>
                     <td class="p-3.5 font-bold text-brand-navy">${esc(a.action)}</td>
                     <td class="p-3.5 text-slate-600">${esc(a.detail)}</td>
-                </tr>`).join('') : emptyRow(5, 'No activity matches.');
+                </tr>`).join('') : emptyRow(5, 'No activity matches.'));
         }
         function exportAuditCSV() {
             const lines = [['When', 'Who', 'Scope', 'Action', 'Detail'].join(',')];
-            state.audit.forEach(a => lines.push([a.at, a.who, a.org, a.action, a.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')));
+            getCombinedAuditRows().forEach(a => lines.push([a.at, a.who, a.org, a.action, a.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')));
             downloadFile('audit-log.csv', lines.join('\n'), 'text/csv');
             showToast('Audit log exported', 'success');
         }
@@ -4379,83 +4388,334 @@
             });
         }
 
-        // ---------- Org Admins (Read-only view + admin_assign_org_admin RPC) ----------
+        // ---------- Org Admins, Staff Sync & Data Integration Health ----------
+        const toEdgeOrgSlug = slug => (slug === 'likha' ? 'sinag' : slug);
+
+        function formatRelativeTime(iso) {
+            if (!iso) return 'Never synced';
+            const ms = Date.now() - new Date(iso).getTime();
+            if (Number.isNaN(ms) || ms < 0) return 'Just now';
+            const mins = Math.floor(ms / 60000);
+            if (mins < 1) return 'Just now';
+            if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+            const days = Math.floor(hrs / 24);
+            return `${days} day${days === 1 ? '' : 's'} ago`;
+        }
+
+        function computeSyncHealth(statusVal, lastSyncIso, lastError) {
+            if (statusVal === 'Failed' || Boolean(lastError)) return 'Failed';
+            if (!lastSyncIso) return 'Stale';
+            const ageMs = Date.now() - new Date(lastSyncIso).getTime();
+            if (Number.isNaN(ageMs)) return 'Stale';
+            if (ageMs < 15 * 60 * 1000) return 'Healthy';
+            if (ageMs < 24 * 60 * 60 * 1000) return 'Delayed';
+            return 'Stale';
+        }
+
+        const SYNC_HEALTH_BADGE = {
+            Healthy: 'bg-emerald-100 text-emerald-800',
+            Delayed: 'bg-amber-100 text-amber-800',
+            Stale: 'bg-slate-200 text-slate-700',
+            Failed: 'bg-red-100 text-red-800',
+        };
+
+        const USER_STATUS_BADGE = {
+            Active: 'bg-emerald-100 text-emerald-800',
+            Invited: 'bg-amber-100 text-amber-800',
+            Disabled: 'bg-red-100 text-red-800',
+            Unassigned: 'bg-slate-100 text-slate-500',
+        };
+
+        function toggleOrgStaffRow(slug) {
+            state.expandedOrgStaff[slug] = !state.expandedOrgStaff[slug];
+            renderOrgAdmins();
+        }
+
         function renderOrgAdmins() {
-            const tbody = document.querySelector('#view-users table tbody');
+            const tbody = $('admins-sync-tbody');
+            const summaryEl = $('admins-staff-summary');
             if (!tbody) return;
-            const rows = [];
-            const cell = 'p-3';
 
             if (!state.user) {
+                if (summaryEl) summaryEl.textContent = 'Sign in to load organization sync status.';
                 tbody.innerHTML = emptyRow(7, 'Sign in to load organization administrators.');
                 return;
             }
-            if (state.adminsNote) rows.push(`<tr><td colspan="7" class="p-3 text-xs text-red-600 bg-red-50">${esc(state.adminsNote)}</td></tr>`);
 
-            if (!state.orgList.length) {
-                tbody.innerHTML = rows.join('') + emptyRow(7, 'No organizations found in the database yet.');
+            if (state.orgSyncNote) {
+                if (summaryEl) summaryEl.textContent = 'Sync tables unavailable.';
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-xs text-red-700 bg-red-50">${esc(state.orgSyncNote)}</td></tr>`;
                 return;
             }
 
-            state.orgList.forEach(k => {
-                const m = getOrgMeta(k);
-                const list = state.orgAdmins.filter(a => orgKey(a.source_org) === k);
-                const orgCell = `<td class="${cell} font-bold text-brand-navy"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span>${esc(m.name)}</span></td>`;
-                const assignBtn = `<button onclick="openReplaceAdmin('${esc(k)}')" class="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] font-bold rounded">Assign Admin</button>`;
+            const rows = state.orgAdminSync || [];
+            if (!rows.length) {
+                if (summaryEl) summaryEl.textContent = '0 of 0 orgs have staff accounts';
+                tbody.innerHTML = emptyRow(7, 'No organizations found in org_admin_sync yet.');
+                return;
+            }
 
-                if (!list.length) {
-                    const known = Boolean(state.orgIds[k]);
-                    rows.push(`<tr>${orgCell}
-                        <td class="${cell} text-slate-400 italic" colspan="4">${known ? 'No administrator assigned yet' : 'Organization not set up in the database yet'}</td>
-                        <td class="${cell} text-slate-400">—</td>
-                        <td class="${cell} text-right">${known ? assignBtn : ''}</td></tr>`);
-                    return;
-                }
-
-                list.forEach((a, i) => {
-                    const name = a.full_name || nameFromEmail(a.email || '');
-                    rows.push(`<tr>
-                        ${i === 0 ? orgCell : `<td class="${cell}"></td>`}
-                        <td class="${cell} font-semibold text-slate-800">${esc(name)} <span class="ml-1 text-[10px] uppercase font-bold text-slate-400">${esc(a.role || '')}</span></td>
-                        <td class="${cell} text-slate-500">${esc(a.email || '')}</td>
-                        <td class="${cell} text-slate-700 font-medium">${Number(a.member_count || 0)} Member${Number(a.member_count) === 1 ? '' : 's'}</td>
-                        <td class="${cell}"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-full">Active</span></td>
-                        <td class="${cell} text-slate-400">${a.last_sign_in_at ? esc(fmtDateTime(a.last_sign_in_at)) : 'Never signed in'}</td>
-                        <td class="${cell} text-right">${i === 0 ? assignBtn : ''}</td></tr>`);
-                });
+            const staffByOrg = new Map();
+            (state.orgStaffSync || []).forEach(s => {
+                const k = s.org_slug;
+                (staffByOrg.get(k) || staffByOrg.set(k, []).get(k)).push(s);
             });
-            tbody.innerHTML = rows.join('');
+
+            const orgsWithStaff = rows.filter(r => {
+                const list = staffByOrg.get(r.org_slug) || [];
+                const cnt = list.length || Number(r.staff_count || 0);
+                return cnt > 0;
+            }).length;
+            if (summaryEl) {
+                summaryEl.textContent = `${orgsWithStaff} of ${rows.length} org${rows.length === 1 ? '' : 's'} have staff accounts (excluding appointed owner)`;
+            }
+
+            const html = [];
+            rows.forEach(r => {
+                const slug = r.org_slug;
+                const uiKey = orgKey(slug) || slug;
+                const m = getOrgMeta(uiKey);
+                const staffList = staffByOrg.get(slug) || [];
+                const staffCount = staffList.length || Number(r.staff_count || 0);
+                const isExpanded = Boolean(state.expandedOrgStaff[slug]);
+                const isSyncing = Boolean(state.syncingOrg[slug]);
+
+                const health = computeSyncHealth(r.sync_health, r.last_synced_at, r.owner_change_status === 'failed' ? '' : null);
+                const ownerChangeBadge = r.owner_change_status && r.owner_change_status !== 'idle'
+                    ? (() => {
+                        const cls = r.owner_change_status === 'applied'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : r.owner_change_status === 'pending'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-red-50 text-red-700 border-red-200';
+                        const tip = r.owner_change_error || (r.owner_change_target_email ? `Target: ${r.owner_change_target_email}` : '');
+                        return `<span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded border ${cls}" title="${esc(tip)}">Owner change: ${esc(r.owner_change_status)}</span>`;
+                    })()
+                    : '';
+
+                const staffBadge = staffCount > 0
+                    ? `<button type="button" onclick="toggleOrgStaffRow('${esc(slug)}')" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold text-[10px] rounded-full transition" aria-expanded="${isExpanded}">Has staff (${staffCount}) <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} ml-1 text-[9px]"></i></button>`
+                    : `<button type="button" onclick="toggleOrgStaffRow('${esc(slug)}')" class="px-2 py-0.5 bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold text-[10px] rounded-full transition" aria-expanded="${isExpanded}">No staff yet</button>`;
+
+                const lastActivityTxt = r.last_activity_at ? fmtDateTime(r.last_activity_at) : 'Never signed in';
+                const statusBadgeCls = USER_STATUS_BADGE[r.status] || 'bg-slate-100 text-slate-700';
+
+                html.push(`<tr class="hover:bg-slate-50/70">
+                    <td class="p-3 font-bold text-brand-navy">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleOrgStaffRow('${esc(slug)}')" aria-expanded="${isExpanded}" aria-label="Toggle staff list for ${esc(r.organization_name)}" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                                <i class="fa-solid fa-chevron-${isExpanded ? 'down' : 'right'} text-[10px]"></i>
+                            </button>
+                            <span class="w-2.5 h-2.5 rounded-full ${m.dot} shrink-0"></span>
+                            <span>${esc(r.organization_name)}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="font-semibold text-slate-800">${esc(r.assigned_admin_name || 'Unassigned')} ${r.assigned_admin_role ? `<span class="ml-1 text-[10px] uppercase font-bold text-slate-400">${esc(r.assigned_admin_role)}</span>` : ''}</div>
+                        ${ownerChangeBadge}
+                        ${r.owner_change_status === 'failed' && r.owner_change_error ? `<div class="text-[10px] text-red-600 mt-0.5 truncate max-w-[210px]" title="${esc(r.owner_change_error)}">${esc(r.owner_change_error)}</div>` : ''}
+                    </td>
+                    <td class="p-3 text-slate-500">${esc(r.admin_email || '—')}</td>
+                    <td class="p-3">${staffBadge}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 ${statusBadgeCls} font-bold text-[10px] rounded-full">${esc(r.status || 'Unassigned')}</span></td>
+                    <td class="p-3">
+                        <div class="text-slate-700">${esc(lastActivityTxt)}</div>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${SYNC_HEALTH_BADGE[health] || SYNC_HEALTH_BADGE.Stale}">${esc(health)}</span>
+                            <span class="text-[10px] text-slate-400" title="${esc(r.last_synced_at ? fmtDateTime(r.last_synced_at) : 'Never synced')}">${esc(formatRelativeTime(r.last_synced_at))}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="triggerOrgSyncNow('${esc(slug)}')" ${isSyncing ? 'disabled' : ''} class="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 text-[10px] font-bold rounded">
+                                <i class="fa-solid fa-arrows-rotate ${isSyncing ? 'fa-spin' : ''} mr-1"></i>${isSyncing ? 'Syncing' : 'Sync now'}
+                            </button>
+                            ${r.owner_change_status === 'failed' ? `<button type="button" onclick="retryOwnerChange('${esc(slug)}')" class="px-2.5 py-1 bg-red-600 text-white hover:bg-red-700 text-[10px] font-bold rounded">Retry</button>` : ''}
+                            <button type="button" onclick="openReplaceAdmin('${esc(slug)}')" class="px-2.5 py-1 bg-brand-navy text-white hover:bg-slate-800 text-[10px] font-bold rounded">Assign Admin</button>
+                        </div>
+                    </td>
+                </tr>`);
+
+                if (isExpanded) {
+                    html.push(`<tr class="bg-slate-50/80">
+                        <td colspan="7" class="px-6 py-3 border-b border-slate-200">
+                            <div class="text-[11px] font-bold text-brand-navy mb-2 flex items-center justify-between">
+                                <span><i class="fa-solid fa-users text-brand-amber mr-1.5"></i>Staff Accounts · ${esc(r.organization_name)} (Read-only)</span>
+                                <span class="text-slate-400 font-normal">${staffList.length} synced staff record${staffList.length === 1 ? '' : 's'}</span>
+                            </div>
+                            ${staffList.length ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+                                <table class="w-full text-left text-[11px]">
+                                    <thead><tr class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200"><th class="p-2.5">Name</th><th class="p-2.5">Email</th><th class="p-2.5">Role</th><th class="p-2.5">Status</th><th class="p-2.5">Last Sign-In</th></tr></thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${staffList.map(st => `<tr>
+                                            <td class="p-2.5 font-semibold text-brand-navy">${esc(st.name)}</td>
+                                            <td class="p-2.5 text-slate-600">${esc(st.email || '—')}</td>
+                                            <td class="p-2.5 uppercase font-bold text-[10px] text-slate-500">${esc(st.role)}</td>
+                                            <td class="p-2.5"><span class="px-2 py-0.5 ${USER_STATUS_BADGE[st.status] || 'bg-slate-100 text-slate-700'} font-bold text-[10px] rounded-full">${esc(st.status)}</span></td>
+                                            <td class="p-2.5 text-slate-500">${esc(st.last_sign_in_at ? fmtDateTime(st.last_sign_in_at) : 'Never signed in')}</td>
+                                        </tr>`).join('')}
+                                    </tbody>
+                                </table>
+                            </div>` : `<div class="p-3 bg-white rounded-xl border border-slate-200 text-[11px] text-slate-500 italic">No staff accounts excluding the appointed owner.</div>`}
+                        </td>
+                    </tr>`);
+                }
+            });
+
+            tbody.innerHTML = html.join('');
         }
 
-        function openReplaceAdmin(org) {
-            const name = getOrgMeta(org).name;
-            if (!state.orgIds[org]) return showToast(`${name} is not set up in the database yet.`, 'warning');
+        function renderDataSyncView() {
+            const cardsEl = $('data-sync-cards');
+            const histBody = $('data-sync-history-body');
+            if (!cardsEl || !histBody) return;
+
+            if (!state.user) {
+                cardsEl.innerHTML = '';
+                histBody.innerHTML = '';
+                return;
+            }
+
+            if (state.orgSyncNote) {
+                cardsEl.innerHTML = `<div class="md:col-span-3 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">${esc(state.orgSyncNote)}</div>`;
+                histBody.innerHTML = emptyRow(7, 'Run supabase/agila_org_sync_schema.sql first.');
+                return;
+            }
+
+            const statusRows = state.orgSyncStatus || [];
+            cardsEl.innerHTML = statusRows.length ? statusRows.map(row => {
+                const slug = row.org_slug;
+                const uiKey = orgKey(slug) || slug;
+                const m = getOrgMeta(uiKey);
+                const health = computeSyncHealth(row.status, row.last_sync_at, row.last_error);
+                const badgeCls = SYNC_HEALTH_BADGE[health] || SYNC_HEALTH_BADGE.Stale;
+                const isSyncing = Boolean(state.syncingOrg[slug]);
+                return `<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex justify-between items-center gap-2 mb-2">
+                            <span class="font-bold text-xs text-brand-navy flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span>
+                                <span>${esc(row.source_name)}</span>
+                            </span>
+                            <span class="px-2 py-0.5 ${badgeCls} text-[10px] font-bold rounded-full">${esc(health)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-600" title="${esc(row.last_sync_at ? fmtDateTime(row.last_sync_at) : 'Never synced')}">Last Sync: <b>${esc(formatRelativeTime(row.last_sync_at))}</b></div>
+                        <div class="text-[10px] text-slate-400 mt-1">Record Count: ${Number(row.record_count || 0).toLocaleString()}</div>
+                        ${row.last_error ? `<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-[10px] text-red-700 break-words">${esc(row.last_error)}</div>` : ''}
+                    </div>
+                    <button type="button" onclick="triggerOrgSyncNow('${esc(slug)}')" ${isSyncing ? 'disabled' : ''} class="w-full py-1.5 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 border border-slate-300 rounded-lg text-[11px] font-bold text-brand-navy transition">
+                        <i class="fa-solid fa-arrows-rotate ${isSyncing ? 'fa-spin' : ''} mr-1"></i>${isSyncing ? 'Syncing...' : 'Sync now'}
+                    </button>
+                </div>`;
+            }).join('') : '<div class="md:col-span-3 p-6 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">No integration status rows found.</div>';
+
+            const hist = state.orgSyncHistory || [];
+            histBody.innerHTML = hist.length ? hist.map(h => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-400 whitespace-nowrap" title="${esc(fmtDateTime(h.created_at))}">${esc(formatRelativeTime(h.created_at))}</td>
+                    <td class="p-3 font-semibold text-brand-navy">${esc(h.source_name)}</td>
+                    <td class="p-3 font-mono text-[11px] text-slate-600">${esc(h.source_function)}</td>
+                    <td class="p-3 text-slate-600">${esc(h.event_type)}</td>
+                    <td class="p-3 font-semibold text-brand-navy">${Number(h.record_count || 0).toLocaleString()}</td>
+                    <td class="p-3">${h.status === 'success' ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Success</span>' : '<span class="px-2 py-0.5 bg-red-100 text-red-800 text-[10px] font-bold rounded-full">Failed</span>'}</td>
+                    <td class="p-3 text-slate-500 max-w-[240px] truncate" title="${esc(h.error_message || 'OK')}">${esc(h.error_message || 'Synced cleanly')}</td>
+                </tr>`).join('') : emptyRow(7, 'No webhook sync history recorded yet.');
+        }
+
+        async function triggerOrgSyncNow(rawSlug) {
+            const slug = toEdgeOrgSlug(rawSlug);
+            state.syncingOrg[slug] = true;
+            renderOrgAdmins();
+            renderDataSyncView();
+            try {
+                const { data, error } = await sb.functions.invoke('admin-org-dispatch', {
+                    body: { action: 'sync_now', org: slug },
+                });
+                if (error) throw error;
+                if (data && data.ok === false) throw new Error(data.error || 'Sync failed');
+                showToast(`Synced ${slug} cleanly`, 'success');
+            } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err);
+                showToast(`Sync failed for ${slug}: ${msg}`, 'warning');
+            } finally {
+                state.syncingOrg[slug] = false;
+                await loadData(false);
+            }
+        }
+
+        function openReplaceAdmin(rawSlug) {
+            const slug = toEdgeOrgSlug(rawSlug);
+            const row = (state.orgAdminSync || []).find(r => r.org_slug === slug);
+            const orgName = (row && row.organization_name) || getOrgMeta(orgKey(slug) || slug).name;
+            const currentTxt = row && row.admin_email ? `Current: ${row.assigned_admin_name || row.admin_email} (${row.admin_email})` : 'No owner assigned yet';
             openOverlay({
-                title: `Assign Administrator · ${esc(name)}`,
-                subtitle: 'The person must register in the app first, using the same email.',
-                variant: 'drawer', size: 'max-w-md',
-                body: `<form onsubmit="submitReplaceAdmin(event, '${esc(org)}')" class="space-y-4">
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Account email *</label><input type="email" id="admin-email" required placeholder="name@example.com" class="${inputCls}"></div>
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Role *</label>
-                        <select id="admin-role" class="${inputCls}"><option value="owner">Owner</option><option value="admin" selected>Admin</option><option value="manager">Manager</option></select></div>
-                    <button type="submit" class="w-full py-2.5 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-slate-800">Assign Administrator</button>
+                title: `Appoint Organization Owner · ${esc(orgName)}`,
+                subtitle: `${esc(currentTxt)}. Existing owner will be demoted to admin.`,
+                variant: 'drawer',
+                size: 'max-w-md',
+                body: `<form onsubmit="submitReplaceAdmin(event, '${esc(slug)}')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">New owner email *</label>
+                        <input type="email" id="admin-email" required placeholder="Enter new owner email" class="${inputCls}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Full name (used if creating/inviting account)</label>
+                        <input type="text" id="admin-name" placeholder="Optional display name" class="${inputCls}">
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Saves pending change in Agila Corp, sends a signed webhook to <code>apply-owner-change</code> in ${esc(orgName)}, and syncs back automatically.
+                    </div>
+                    <button type="submit" id="assign-owner-btn" class="w-full py-2.5 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-slate-800 disabled:opacity-60">Send Signed Owner Change</button>
                 </form>`
             });
         }
 
-        async function submitReplaceAdmin(e, org) {
+        async function submitReplaceAdmin(e, rawSlug) {
             e.preventDefault();
-            const email = $('admin-email').value.trim().toLowerCase();
-            const role = $('admin-role').value;
-            const name = getOrgMeta(org).name;
-            const btn = e.submitter; if (btn) btn.disabled = true;
-            const { error } = await sb.rpc('admin_assign_org_admin', { p_email: email, p_org: state.orgIds[org], p_role: role });
-            if (btn) btn.disabled = false;
-            if (error) return showToast(error.message, 'warning');
-            logAudit('Assigned org admin', `${name}: ${email} as ${role}`, org);
-            closeOverlay();
-            showToast(`${email} is now ${role} of ${name}`, 'success');
-            await loadData(false);
+            const slug = toEdgeOrgSlug(rawSlug);
+            const email = ($('admin-email') ? $('admin-email').value : '').trim().toLowerCase();
+            const name = ($('admin-name') ? $('admin-name').value : '').trim();
+            const btn = $('assign-owner-btn') || e.submitter;
+            if (btn) { btn.disabled = true; btn.textContent = 'Sending webhook...'; }
+
+            try {
+                const { data, error } = await sb.functions.invoke('admin-org-dispatch', {
+                    body: { action: 'assign_owner', org: slug, email, name },
+                });
+                closeOverlay();
+                if (error) throw error;
+                if (data && data.ok === false) {
+                    showToast(`Owner change failed (${slug}): ${data.error || 'Org offline'}. Click Retry when online.`, 'warning');
+                } else {
+                    showToast(`${email} appointed owner of ${slug}`, 'success');
+                }
+            } catch (err) {
+                closeOverlay();
+                showToast(`Could not dispatch owner change: ${err.message || err}`, 'warning');
+            } finally {
+                await loadData(false);
+            }
+        }
+
+        async function retryOwnerChange(rawSlug) {
+            const slug = toEdgeOrgSlug(rawSlug);
+            state.syncingOrg[slug] = true;
+            renderOrgAdmins();
+            try {
+                const { data, error } = await sb.functions.invoke('admin-org-dispatch', {
+                    body: { action: 'retry_owner', org: slug },
+                });
+                if (error) throw error;
+                if (data && data.ok === false) throw new Error(data.error || 'Org still offline');
+                showToast(`Owner change applied for ${slug}`, 'success');
+            } catch (err) {
+                showToast(`Retry failed (${slug}): ${err.message || err}`, 'warning');
+            } finally {
+                state.syncingOrg[slug] = false;
+                await loadData(false);
+            }
         }
 
         // ---------- Global search ----------
