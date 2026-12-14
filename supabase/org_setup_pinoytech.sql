@@ -1,5 +1,5 @@
 -- ============================================================================
--- PinoyTech Solutions (rbigplxiuehkqfemkjmi.supabase.co)
+-- PinoyTech Solutions (rbigpkxiuehkqfemkjmi.supabase.co)
 -- 1. Expand profiles.role check constraint -> owner, admin, manager, staff, customer
 -- 2. Keep owner/admin/manager permitted in public.is_admin()
 -- 3. Auth-backed snapshot RPC + pg_net sync triggers
@@ -59,7 +59,7 @@ revoke all on table private.sync_settings from public, anon, authenticated;
 insert into private.sync_settings (id, push_function_url, internal_trigger_token)
 values (
   1,
-  'https://rbigplxiuehkqfemkjmi.supabase.co/functions/v1/push-admin-sync',
+  'https://rbigpkxiuehkqfemkjmi.supabase.co/functions/v1/push-admin-sync',
   'REPLACE_WITH_PINOYTECH_INTERNAL_TRIGGER_TOKEN'
 )
 on conflict (id) do update

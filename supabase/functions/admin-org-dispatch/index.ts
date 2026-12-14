@@ -14,7 +14,7 @@ type OrgSlug = 'kape' | 'sinag' | 'pinoytech'
 const ORG_TARGETS: Record<OrgSlug, { id: string; name: string; projectUrl: string; secretEnv: string }> = {
   kape: { id: 'e9239d64-68c8-4487-80a8-67322eb9370c', name: 'Kape Alpas', projectUrl: 'https://cofaztlpfknffqxvjqte.supabase.co', secretEnv: 'ORG_WEBHOOK_SECRET_KAPE' },
   sinag: { id: '56e2dbe7-fc31-42a7-9861-8421924e29db', name: 'Sinag Apparel', projectUrl: 'https://wjkzsvanblyeepaujugd.supabase.co', secretEnv: 'ORG_WEBHOOK_SECRET_SINAG' },
-  pinoytech: { id: '7e000000-0000-4000-8000-000000000003', name: 'PinoyTech Solutions', projectUrl: 'https://rbigplxiuehkqfemkjmi.supabase.co', secretEnv: 'ORG_WEBHOOK_SECRET_PINOYTECH' },
+  pinoytech: { id: '7e000000-0000-4000-8000-000000000003', name: 'PinoyTech Solutions', projectUrl: 'https://rbigpkxiuehkqfemkjmi.supabase.co', secretEnv: 'ORG_WEBHOOK_SECRET_PINOYTECH' },
 }
 
 const CORS_HEADERS = {
