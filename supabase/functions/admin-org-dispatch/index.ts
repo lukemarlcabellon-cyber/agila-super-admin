@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
   const callerEmail = userRes.user.email || 'superadmin@agila'
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
-  let body: { action?: string; org?: string; email?: string; name?: string }
+  let body: { action?: string; org?: string; email?: string; name?: string; staff_id?: string }
   try {
     body = await req.json()
   } catch {
@@ -253,6 +253,43 @@ Deno.serve(async (req) => {
         action: 'Owner change failed', detail: `${target.name} (${targetEmail}): Org unreachable — ${errMsg}`,
       })
       return json({ ok: false, owner_change_status: 'failed', error: errMsg })
+    }
+  }
+
+  if (body.action === 'remove_staff') {
+    const staffId = String(body.staff_id || '').trim()
+    const staffLabel = String(body.name || body.email || staffId).trim()
+    if (!staffId) return json({ error: 'staff_id is required' }, 400)
+
+    try {
+      const resp = await postSignedToOrg(`${target.projectUrl}/functions/v1/apply-owner-change`, org, secret, {
+        action: 'remove_staff',
+        org,
+        staff_id: staffId,
+        requested_by: callerEmail,
+      })
+
+      if (!resp.ok || resp.data?.error) {
+        const errMsg = String(resp.data?.error || resp.text || `HTTP ${resp.status}`)
+        await admin.from('audit_logs').insert({
+          organization_id: target.id, org_slug: org, actor_email: callerEmail, actor_role: 'Super Admin',
+          action: 'Remove staff failed', detail: `${target.name} (${staffLabel}): ${errMsg}`,
+        })
+        return json({ ok: false, error: errMsg })
+      }
+
+      await admin.from('audit_logs').insert({
+        organization_id: target.id, org_slug: org, actor_email: callerEmail, actor_role: 'Super Admin',
+        action: 'Removed staff member', detail: `${target.name}: revoked access for ${staffLabel}`,
+      })
+      return json({ ok: true, org, removed_staff_id: staffId })
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err)
+      await admin.from('audit_logs').insert({
+        organization_id: target.id, org_slug: org, actor_email: callerEmail, actor_role: 'Super Admin',
+        action: 'Remove staff failed', detail: `${target.name} (${staffLabel}): ${errMsg}`,
+      })
+      return json({ ok: false, error: errMsg })
     }
   }
 

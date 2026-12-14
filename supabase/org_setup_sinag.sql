@@ -126,4 +126,26 @@ create trigger trg_sinag_auth_signin_sync
   after update of last_sign_in_at, email_confirmed_at, banned_until, email on auth.users
   for each row execute function private.trigger_push_admin_sync();
 
+-- 4. Optional automatic 10-minute heartbeat sync (runs if pg_cron extension is enabled)
+do $$
+declare
+  cfg private.sync_settings%rowtype;
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    select * into cfg from private.sync_settings where id = 1;
+    if cfg.push_function_url is not null and cfg.internal_trigger_token not like 'REPLACE_%' then
+      perform cron.unschedule(jobid) from cron.job where jobname = 'sinag_agila_admin_heartbeat';
+      perform cron.schedule(
+        'sinag_agila_admin_heartbeat',
+        '*/10 * * * *',
+        format(
+          $job$select net.http_post(url := %L, headers := %L::jsonb, body := '{"trigger_source":"pg_cron_heartbeat"}'::jsonb);$job$,
+          cfg.push_function_url,
+          jsonb_build_object('Content-Type', 'application/json', 'x-agila-trigger-token', cfg.internal_trigger_token)::text
+        )
+      );
+    end if;
+  end if;
+end $$;
+
 commit;

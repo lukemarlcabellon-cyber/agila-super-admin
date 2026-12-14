@@ -29,7 +29,7 @@ alter table public.profiles
   add constraint profiles_role_check
   check (role in ('owner', 'admin', 'manager', 'staff', 'customer'));
 
--- Keep PinoyTech owner/admin/manager able to pass RLS is_admin()
+-- Keep PinoyTech owner/admin/manager/staff able to pass RLS is_admin()
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -41,7 +41,7 @@ as $$
     select 1
     from public.profiles
     where id = auth.uid()
-      and role in ('owner', 'admin', 'manager')
+      and role in ('owner', 'admin', 'manager', 'staff')
   );
 $$;
 
@@ -64,7 +64,10 @@ values (
 )
 on conflict (id) do update
   set push_function_url = excluded.push_function_url,
-      internal_trigger_token = excluded.internal_trigger_token;
+      internal_trigger_token = case
+        when excluded.internal_trigger_token not like 'REPLACE_%' then excluded.internal_trigger_token
+        else private.sync_settings.internal_trigger_token
+      end;
 
 -- 3. Service-role-only snapshot RPC reading PinoyTech profiles (non-customers) + auth.users
 create or replace function public.private_get_org_team_snapshot()
@@ -89,7 +92,11 @@ as $$
     p.id as user_id,
     coalesce(nullif(trim(p.name), ''), nullif(trim(u.raw_user_meta_data ->> 'name'), ''), split_part(coalesce(u.email, p.email, ''), '@', 1), 'Member') as full_name,
     coalesce(u.email::text, p.email) as email,
-    p.role,
+    case
+      when coalesce(u.raw_app_meta_data ->> 'agila_role', '') = 'owner' then 'owner'
+      when p.role = 'owner' then 'owner'
+      else p.role
+    end as role,
     case
       when u.banned_until is not null and u.banned_until > now() then 'Disabled'
       when u.email_confirmed_at is null or u.last_sign_in_at is null then 'Invited'
@@ -101,7 +108,12 @@ as $$
   join auth.users u on u.id = p.id
   where p.role in ('owner', 'admin', 'manager', 'staff')
   order by
-    case p.role when 'owner' then 0 when 'admin' then 1 when 'manager' then 2 else 3 end,
+    case
+      when coalesce(u.raw_app_meta_data ->> 'agila_role', '') = 'owner' or p.role = 'owner' then 0
+      when p.role = 'admin' then 1
+      when p.role = 'manager' then 2
+      else 3
+    end,
     p.created_at asc;
 $$;
 
@@ -160,7 +172,40 @@ create trigger trg_pinoy_profiles_sync
 
 drop trigger if exists trg_pinoy_auth_signin_sync on auth.users;
 create trigger trg_pinoy_auth_signin_sync
-  after update of last_sign_in_at, email_confirmed_at, banned_until, email on auth.users
+  after update of last_sign_in_at, email_confirmed_at, banned_until, email, raw_app_meta_data on auth.users
   for each row execute function private.trigger_push_admin_sync();
+
+-- Preserve deployed PinoyTech Vercel admin login check (profiles.role = 'admin')
+-- while storing Agila owner designation in auth.users.raw_app_meta_data
+update auth.users u
+set raw_app_meta_data = coalesce(u.raw_app_meta_data, '{}'::jsonb) || '{"agila_role":"owner"}'::jsonb
+from public.profiles p
+where p.id = u.id and p.role = 'owner';
+
+update public.profiles
+set role = 'admin', updated_at = now()
+where role = 'owner';
+
+-- 5. Optional automatic 10-minute heartbeat sync (runs if pg_cron extension is enabled)
+do $$
+declare
+  cfg private.sync_settings%rowtype;
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    select * into cfg from private.sync_settings where id = 1;
+    if cfg.push_function_url is not null and cfg.internal_trigger_token not like 'REPLACE_%' then
+      perform cron.unschedule(jobid) from cron.job where jobname = 'pinoytech_agila_admin_heartbeat';
+      perform cron.schedule(
+        'pinoytech_agila_admin_heartbeat',
+        '*/10 * * * *',
+        format(
+          $job$select net.http_post(url := %L, headers := %L::jsonb, body := '{"trigger_source":"pg_cron_heartbeat"}'::jsonb);$job$,
+          cfg.push_function_url,
+          jsonb_build_object('Content-Type', 'application/json', 'x-agila-trigger-token', cfg.internal_trigger_token)::text
+        )
+      );
+    end if;
+  end if;
+end $$;
 
 commit;

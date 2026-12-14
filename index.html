@@ -1063,9 +1063,14 @@
                                 <h3 class="font-bold text-sm text-brand-navy">Organization Administrator Assignments</h3>
                                 <p id="admins-staff-summary" class="text-[11px] text-slate-500 mt-0.5">Loading organization sync status...</p>
                             </div>
-                            <button type="button" onclick="loadData(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 self-start sm:self-auto transition">
-                                <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Refresh Sync View
-                            </button>
+                            <div class="flex items-center gap-2 self-start sm:self-auto">
+                                <span id="admins-autosync-pill" class="px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Auto-sync: Live
+                                </span>
+                                <button type="button" onclick="refreshSyncTables(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Sync Refresh
+                                </button>
+                            </div>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
@@ -1129,9 +1134,14 @@
                                 <h3 class="font-bold text-sm text-brand-navy">Recent Webhook Sync History</h3>
                                 <p class="text-[11px] text-slate-500">Latest webhook deliveries recorded by org-sync-webhook, sync-org-data, and admin-org-dispatch</p>
                             </div>
-                            <button type="button" onclick="loadData(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Refresh
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <span id="data-autosync-pill" class="px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Auto-sync: Live
+                                </span>
+                                <button type="button" onclick="refreshSyncTables(true)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand-navy flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-arrows-rotate text-slate-500"></i> Refresh
+                                </button>
+                            </div>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
@@ -3274,10 +3284,12 @@
             if (window.innerWidth < 1024) closeMobileSidebar();
             renderOrgList();
             renderAll();
+            startAutoSync();
             setTimeout(resizeCharts, 50);
         }
 
         function clearAuthenticatedShell(errorMsg = '', successMsg = '') {
+            stopAutoSync();
             state._signingOut = false;
             state.user = null;
             state.orders = []; state.orderItems = []; state.customers = []; state.products = []; state.suppliers = []; state.orgAdmins = [];
@@ -4542,12 +4554,12 @@
                     html.push(`<tr class="bg-slate-50/80">
                         <td colspan="7" class="px-6 py-3 border-b border-slate-200">
                             <div class="text-[11px] font-bold text-brand-navy mb-2 flex items-center justify-between">
-                                <span><i class="fa-solid fa-users text-brand-amber mr-1.5"></i>Staff Accounts · ${esc(r.organization_name)} (Read-only)</span>
+                                <span><i class="fa-solid fa-users text-brand-amber mr-1.5"></i>Staff Accounts · ${esc(r.organization_name)}</span>
                                 <span class="text-slate-400 font-normal">${staffList.length} synced staff record${staffList.length === 1 ? '' : 's'}</span>
                             </div>
                             ${staffList.length ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
                                 <table class="w-full text-left text-[11px]">
-                                    <thead><tr class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200"><th class="p-2.5">Name</th><th class="p-2.5">Email</th><th class="p-2.5">Role</th><th class="p-2.5">Status</th><th class="p-2.5">Last Sign-In</th></tr></thead>
+                                    <thead><tr class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200"><th class="p-2.5">Name</th><th class="p-2.5">Email</th><th class="p-2.5">Role</th><th class="p-2.5">Status</th><th class="p-2.5">Last Sign-In</th><th class="p-2.5 text-right">Actions</th></tr></thead>
                                     <tbody class="divide-y divide-slate-100">
                                         ${staffList.map(st => `<tr>
                                             <td class="p-2.5 font-semibold text-brand-navy">${esc(st.name)}</td>
@@ -4555,6 +4567,11 @@
                                             <td class="p-2.5 uppercase font-bold text-[10px] text-slate-500">${esc(st.role)}</td>
                                             <td class="p-2.5"><span class="px-2 py-0.5 ${USER_STATUS_BADGE[st.status] || 'bg-slate-100 text-slate-700'} font-bold text-[10px] rounded-full">${esc(st.status)}</span></td>
                                             <td class="p-2.5 text-slate-500">${esc(st.last_sign_in_at ? fmtDateTime(st.last_sign_in_at) : 'Never signed in')}</td>
+                                            <td class="p-2.5 text-right">
+                                                <button type="button" onclick="confirmRemoveOrgStaff('${esc(slug)}', '${esc(st.staff_id)}', '${esc(st.name)}', '${esc(st.email || '')}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-[10px] font-bold transition">
+                                                    <i class="fa-regular fa-trash-can mr-1"></i>Delete
+                                                </button>
+                                            </td>
                                         </tr>`).join('')}
                                     </tbody>
                                 </table>
@@ -4717,6 +4734,128 @@
                 await loadData(false);
             }
         }
+
+        function confirmRemoveOrgStaff(rawSlug, staffId, staffName, staffEmail) {
+            const slug = toEdgeOrgSlug(rawSlug);
+            const row = (state.orgAdminSync || []).find(r => r.org_slug === slug);
+            const orgName = (row && row.organization_name) || getOrgMeta(orgKey(slug) || slug).name;
+            const display = staffName || staffEmail || staffId;
+            openOverlay({
+                title: `Remove Staff Access · ${esc(orgName)}`,
+                subtitle: 'This revokes admin/staff access in the organization database immediately.',
+                size: 'max-w-md',
+                body: `<div class="space-y-4">
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900">
+                        Remove <strong>${esc(display)}</strong>${staffEmail ? ` (${esc(staffEmail)})` : ''} from <strong>${esc(orgName)}</strong>'s admin/staff team?
+                    </div>
+                    <div class="flex justify-end gap-2.5">
+                        <button type="button" onclick="closeOverlay()" class="${ghostBtn}">Cancel</button>
+                        <button type="button" id="confirm-remove-staff-btn" onclick="executeRemoveOrgStaff('${esc(slug)}', '${esc(staffId)}', '${esc(staffName)}', '${esc(staffEmail)}')" class="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white rounded-lg text-xs font-bold shadow-sm">
+                            Remove Staff Access
+                        </button>
+                    </div>
+                </div>`
+            });
+        }
+
+        async function executeRemoveOrgStaff(rawSlug, staffId, staffName, staffEmail) {
+            const slug = toEdgeOrgSlug(rawSlug);
+            const btn = $('confirm-remove-staff-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Removing...'; }
+            try {
+                const { data, error } = await sb.functions.invoke('admin-org-dispatch', {
+                    body: { action: 'remove_staff', org: slug, staff_id: staffId, name: staffName, email: staffEmail },
+                });
+                closeOverlay();
+                if (error) throw error;
+                if (data && data.ok === false) throw new Error(data.error || 'Could not remove staff member');
+                showToast(`Removed ${staffName || staffEmail || 'staff member'} from ${slug}`, 'success');
+            } catch (err) {
+                closeOverlay();
+                showToast(`Remove failed (${slug}): ${err.message || err}`, 'warning');
+            } finally {
+                await refreshSyncTables(false);
+            }
+        }
+
+        let _autoSyncTimer = null;
+        let _autoSyncChannel = null;
+        let _syncDebounceTimer = null;
+
+        async function refreshSyncTables(showToastOnDone = false) {
+            if (!state.user || state.isPasswordRecovery) return;
+            try {
+                const [syncAdminRes, syncStaffRes, syncStatusRes, syncHistRes, dbAuditRes] = await Promise.all([
+                    sb.from('org_admin_sync').select('*').order('organization_name'),
+                    sb.from('org_staff_sync').select('*').order('name'),
+                    sb.from('org_sync_status').select('*').order('source_name'),
+                    sb.from('org_sync_history').select('*').order('created_at', { ascending: false }).limit(40),
+                    sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(500),
+                ]);
+
+                if (!syncAdminRes.error) {
+                    state.orgSyncNote = '';
+                    state.orgAdminSync = syncAdminRes.data || [];
+                }
+                if (!syncStaffRes.error) state.orgStaffSync = syncStaffRes.data || [];
+                if (!syncStatusRes.error) state.orgSyncStatus = syncStatusRes.data || [];
+                if (!syncHistRes.error) state.orgSyncHistory = syncHistRes.data || [];
+                if (!dbAuditRes.error) {
+                    state.dbAuditError = '';
+                    state.dbAudit = (dbAuditRes.data || []).map(a => ({
+                        id: a.id,
+                        at: fmtDateTime(a.created_at),
+                        who: a.actor_email ? `${a.actor_email} (${a.actor_role || 'Super Admin'})` : (a.actor_role || 'Super Admin'),
+                        org: orgKey(a.org_slug) || a.org_slug || 'all',
+                        action: a.action,
+                        detail: a.detail,
+                        source: 'db',
+                    }));
+                }
+                renderOrgAdmins();
+                renderDataSyncView();
+                renderAudit();
+                if (showToastOnDone) showToast('Sync status refreshed', 'success');
+            } catch (_) { /* keep existing cached sync rows on transient poll error */ }
+        }
+
+        function scheduleSyncRefresh() {
+            clearTimeout(_syncDebounceTimer);
+            _syncDebounceTimer = setTimeout(() => refreshSyncTables(false), 600);
+        }
+
+        function startAutoSync() {
+            stopAutoSync();
+            _autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === 'visible') refreshSyncTables(false);
+            }, 30000);
+            try {
+                if (typeof sb.channel === 'function') {
+                    _autoSyncChannel = sb.channel('agila-sync-live')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'org_admin_sync' }, scheduleSyncRefresh)
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'org_staff_sync' }, scheduleSyncRefresh)
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'org_sync_status' }, scheduleSyncRefresh)
+                        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'org_sync_history' }, scheduleSyncRefresh)
+                        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_logs' }, scheduleSyncRefresh)
+                        .subscribe();
+                }
+            } catch (_) { /* fallback to 30s polling cleanly */ }
+        }
+
+        function stopAutoSync() {
+            if (_autoSyncTimer) { clearInterval(_autoSyncTimer); _autoSyncTimer = null; }
+            if (_syncDebounceTimer) { clearTimeout(_syncDebounceTimer); _syncDebounceTimer = null; }
+            if (_autoSyncChannel && typeof sb.removeChannel === 'function') {
+                try { sb.removeChannel(_autoSyncChannel); } catch (_) { /* ignore */ }
+                _autoSyncChannel = null;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && state.user && !state.isPasswordRecovery) {
+                refreshSyncTables(false);
+            }
+        });
 
         // ---------- Global search ----------
         function handleGlobalSearch(e) {

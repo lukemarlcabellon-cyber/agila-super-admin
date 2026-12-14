@@ -131,15 +131,62 @@ Deno.serve(async (req) => {
     return json({ error: 'Unauthorized: invalid signature' }, 401)
   }
 
-  let body: { new_owner_email?: string; new_owner_name?: string | null; demote_previous_to?: string; requested_by?: string | null }
+  let body: { action?: string; staff_id?: string; new_owner_email?: string; new_owner_name?: string | null; demote_previous_to?: string; requested_by?: string | null }
   try { body = JSON.parse(rawBody) } catch { return json({ error: 'Invalid JSON' }, 400) }
+
+  const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
+
+  if (body.action === 'remove_staff') {
+    const staffId = String(body.staff_id || '').trim()
+    if (!staffId) return json({ error: 'Missing staff_id' }, 400)
+
+    try {
+      if (orgSlug === 'pinoytech') {
+        const { data: prof } = await admin.from('profiles').select('id, role, email').eq('id', staffId).maybeSingle()
+        if (!prof) return json({ error: 'Staff profile not found' }, 404)
+        const { data: authRes } = await admin.auth.admin.getUserById(staffId)
+        const isAgilaOwner = prof.role === 'owner' || authRes?.user?.app_metadata?.agila_role === 'owner'
+        if (isAgilaOwner) return json({ error: 'Cannot remove the current appointed owner. Appoint a new owner first.' }, 400)
+
+        const { error: revErr } = await admin
+          .from('profiles')
+          .update({ role: 'customer', updated_at: new Date().toISOString() })
+          .eq('id', staffId)
+          .in('role', ['admin', 'manager', 'staff'])
+        if (revErr) throw new Error(revErr.message)
+      } else {
+        const orgId = ORG_IDS[orgSlug]
+        const { data: mem } = await admin
+          .from('organization_members')
+          .select('id, role')
+          .eq('organization_id', orgId)
+          .eq('user_id', staffId)
+          .maybeSingle()
+        if (!mem) return json({ error: 'Staff membership not found' }, 404)
+        if (mem.role === 'owner') return json({ error: 'Cannot remove the current appointed owner. Appoint a new owner first.' }, 400)
+
+        const { error: delErr } = await admin
+          .from('organization_members')
+          .delete()
+          .eq('organization_id', orgId)
+          .eq('user_id', staffId)
+          .neq('role', 'owner')
+        if (delErr) throw new Error(delErr.message)
+      }
+
+      await pushBackToAgila(admin, orgSlug, webhookUrl, webhookSecret, body.requested_by || null)
+      return json({ ok: true, org: orgSlug, removed_staff_id: staffId })
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      console.error('[apply-owner-change remove_staff]', orgSlug, msg)
+      return json({ error: msg }, 500)
+    }
+  }
 
   const email = String(body.new_owner_email || '').trim().toLowerCase()
   const displayName = String(body.new_owner_name || '').trim() || email.split('@')[0]
   const demoteTo = String(body.demote_previous_to || 'admin').toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Invalid email' }, 400)
-
-  const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
   try {
     // 1. Find existing Auth user or invite them
@@ -167,7 +214,24 @@ Deno.serve(async (req) => {
     const userId = user.id
 
     if (orgSlug === 'pinoytech') {
-      // Demote existing owners -> 'admin'
+      // PinoyTech's deployed Vercel app checks `profiles.role === 'admin'`, so keep
+      // the active owner's `profiles.role` as 'admin' and track Agila's 'owner' badge
+      // inside service-only `auth.users.app_metadata.agila_role`.
+      const { data: teamRows } = await admin
+        .from('profiles')
+        .select('id, role')
+        .in('role', ['owner', 'admin', 'manager', 'staff'])
+        .neq('id', userId)
+
+      for (const row of teamRows || []) {
+        const { data: prevAuth } = await admin.auth.admin.getUserById(row.id)
+        if (prevAuth?.user?.app_metadata?.agila_role === 'owner') {
+          await admin.auth.admin.updateUserById(row.id, {
+            app_metadata: { ...(prevAuth.user.app_metadata || {}), agila_role: null },
+          })
+        }
+      }
+
       const { error: demoteErr } = await admin
         .from('profiles')
         .update({ role: demoteTo, updated_at: new Date().toISOString() })
@@ -175,16 +239,21 @@ Deno.serve(async (req) => {
         .neq('id', userId)
       if (demoteErr) throw new Error(demoteErr.message)
 
+      const { error: metaErr } = await admin.auth.admin.updateUserById(userId, {
+        app_metadata: { ...(user.app_metadata || {}), agila_role: 'owner' },
+      })
+      if (metaErr) throw new Error(metaErr.message)
+
       const { data: existingProf } = await admin.from('profiles').select('id, name').eq('id', userId).maybeSingle()
       if (existingProf) {
-        const updatePayload: Record<string, unknown> = { role: 'owner', email, updated_at: new Date().toISOString() }
+        const updatePayload: Record<string, unknown> = { role: 'admin', email, updated_at: new Date().toISOString() }
         if (body.new_owner_name && String(body.new_owner_name).trim()) updatePayload.name = displayName
         const { error: upErr } = await admin.from('profiles').update(updatePayload).eq('id', userId)
         if (upErr) throw new Error(upErr.message)
       } else {
         const { error: insErr } = await admin.from('profiles').insert({
           id: userId,
-          role: 'owner',
+          role: 'admin',
           name: displayName,
           email,
         })
