@@ -2139,7 +2139,7 @@
                     placedAt: o.placed_at,
                     placedAtMs: o.placed_at ? new Date(o.placed_at).getTime() : 0,
                     shippingFee: Number(o.shipping_fee || 0),
-                    total: orgKey(o.source_org) === 'likha' ? Math.max(0, Number(o.total_amount || 0) - Number(o.shipping_fee || 0)) : Number(o.total_amount || 0),
+                    total: Number(o.total_amount || 0),
                     payStatus: mapPayment(o.pay_status),
                     fulStatus: mapFulfilment(o.status),
                     rawStatus: o.status,
