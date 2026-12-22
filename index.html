@@ -4562,20 +4562,23 @@
         }
 
         function computeComparisonModel() {
-            const monthRows = state.cache.monthly || [];
-            const months = [...new Set(monthRows.map(r => String(r.month)))].sort().slice(-6);
-            const labels = months.map(m => new Date(m + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+            const activeOrders = state.orders.filter(o => !isCancelled(o.rawStatus) && o.placedAtMs > 0);
+            const monthKey = ms => {
+                const d = new Date(ms);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            };
+            const months = [...new Set(activeOrders.map(o => monthKey(o.placedAtMs)))].sort().slice(-6);
+            const labels = months.map(m => new Date(m + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
             const metric = $('comp-metric-select') ? $('comp-metric-select').value : 'sales';
             const meta = metric === 'orders'
-                ? { title: 'Total Orders Count', fmt: v => Number(v || 0).toLocaleString(), field: 'order_count' }
-                : { title: 'Sales Revenue (₱)', fmt: v => '₱' + (Number(v || 0) / 1e6).toFixed(2) + 'M', field: 'revenue' };
+                ? { title: 'Total Orders Count', fmt: v => Number(v || 0).toLocaleString() }
+                : { title: 'Sales Revenue (₱)', fmt: v => '₱' + (Number(v || 0) / 1e6).toFixed(2) + 'M' };
 
             const datasets = state.orgList.map(k => {
                 const m = getOrgMeta(k);
                 const data = months.map(mo => {
-                    return monthRows
-                        .filter(r => orgKey(r.source_org) === k && String(r.month) === mo)
-                        .reduce((s, r) => s + Number(r[meta.field] || 0), 0);
+                    const rows = activeOrders.filter(o => o.org === k && monthKey(o.placedAtMs) === mo);
+                    return metric === 'orders' ? rows.length : rows.reduce((s, o) => s + Number(o.total || 0), 0);
                 });
                 return { label: m.name, data, borderColor: m.color, backgroundColor: m.color, tension: 0.3 };
             });
