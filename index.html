@@ -4770,6 +4770,39 @@
             renderStorefrontPreview();
         }
 
+        function filterStorefrontPreview(q) {
+            state.previewQuery = q;
+            renderStorefrontPreviewGrid();
+        }
+
+        function renderStorefrontPreviewGrid() {
+            const gridEl = $('storefront-preview-grid'), cntEl = $('storefront-preview-count');
+            if (!gridEl) return;
+            const orgs = state.orgList.length ? state.orgList : ['kape', 'likha', 'pinoytech'];
+            const k = state.previewOrg || orgs[0];
+            const meta = STOREFRONT_META[k] || { accent: 'bg-brand-navy hover:bg-slate-800' };
+            const q = String(state.previewQuery || '').trim().toLowerCase();
+            const allOrgProds = state.products.filter(p => p.org === k && p.status !== 'Archived');
+            const prods = q ? allOrgProds.filter(p => `${p.name} ${p.category} ${p.sku}`.toLowerCase().includes(q)) : allOrgProds;
+            if (cntEl) cntEl.textContent = `${prods.length} of ${allOrgProds.length} products`;
+            gridEl.innerHTML = prods.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${prods.map(p => `
+                    <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${esc(p.category || 'Catalog')}</span>
+                                <span class="text-[10px] font-semibold ${p.stock <= p.threshold ? 'text-amber-600' : 'text-emerald-600'}">${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}</span>
+                            </div>
+                            <div class="font-bold text-xs text-brand-navy line-clamp-2">${esc(p.name)}</div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <span class="font-bold text-sm text-brand-navy">${peso(p.price)}</span>
+                            <button type="button" onclick="addPreviewCartItem('${esc(p.id)}')" ${p.stock <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 ${meta.accent} disabled:opacity-40 text-white text-[11px] font-bold rounded-lg transition">Add to Cart</button>
+                        </div>
+                    </div>`).join('')}
+            </div>` : '<div class="p-8 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">No published products match your filter.</div>';
+        }
+
         function renderStorefrontPreview() {
             const tabsEl = $('storefront-preview-tabs'), bodyEl = $('storefront-preview-body');
             if (!tabsEl || !bodyEl) return;
@@ -4794,7 +4827,6 @@
                     ${cartCount ? `<button type="button" onclick="clearPreviewCart()" class="text-[11px] font-semibold text-slate-500 hover:text-red-600">Clear</button>` : ''}
                 </div>`;
 
-            const prods = state.products.filter(p => p.org === k && p.status !== 'Archived').slice(0, 6);
             bodyEl.innerHTML = `
                 <div class="rounded-xl border ${meta.tint} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -4804,24 +4836,13 @@
                             <p class="text-xs text-slate-600">${esc(meta.tagline)}</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 bg-white/90 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 self-start sm:self-center">Public Storefront View</span>
+                    <span id="storefront-preview-count" class="px-2.5 py-1 bg-white/90 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 self-start sm:self-center">0 products</span>
                 </div>
-                ${prods.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    ${prods.map(p => `
-                        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col justify-between gap-2.5">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${esc(p.category || 'Catalog')}</span>
-                                    <span class="text-[10px] font-semibold ${p.stock <= p.threshold ? 'text-amber-600' : 'text-emerald-600'}">${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}</span>
-                                </div>
-                                <div class="font-bold text-xs text-brand-navy line-clamp-2">${esc(p.name)}</div>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                                <span class="font-bold text-sm text-brand-navy">${peso(p.price)}</span>
-                                <button type="button" onclick="addPreviewCartItem('${esc(p.id)}')" ${p.stock <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 ${meta.accent} disabled:opacity-40 text-white text-[11px] font-bold rounded-lg transition">Add to Cart</button>
-                            </div>
-                        </div>`).join('')}
-                </div>` : '<div class="p-8 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">No published products loaded for this organization yet.</div>'}`;
+                <div class="flex items-center gap-2">
+                    <input type="text" value="${esc(state.previewQuery || '')}" oninput="filterStorefrontPreview(this.value)" placeholder="Filter ${esc(m.name)} products..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-amber">
+                </div>
+                <div id="storefront-preview-grid"></div>`;
+            renderStorefrontPreviewGrid();
         }
 
         function toggleDropdown(id, force) {
