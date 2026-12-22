@@ -1528,19 +1528,9 @@
                 <button onclick="closeModal('modal-storefront-preview')" class="text-slate-400 hover:text-slate-600 text-sm p-1"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- Simulated Storefront Canvas -->
-            <div class="flex-1 bg-amber-50/30 border-2 border-dashed border-amber-300 rounded-xl p-6 text-center overflow-y-auto">
-                <div class="max-w-md mx-auto space-y-4">
-                    <div class="w-12 h-12 bg-kape-main text-white rounded-full flex items-center justify-center mx-auto font-bold text-xl"><i class="fa-solid fa-mug-hot"></i></div>
-                    <h2 class="text-xl font-bold text-kape-main">Kape Alpas Artisan Coffee Shop</h2>
-                    <p class="text-xs text-slate-600">Freshly roasted local Philippine coffee delivered to your doorstep.</p>
-                    <div class="p-4 bg-white rounded-xl shadow-sm border border-slate-200 text-left space-y-2">
-                        <div class="font-bold text-xs">Featured: Cordillera Arabica 500g</div>
-                        <div class="text-brand-amber font-bold text-sm">₱650.00</div>
-                        <button onclick="addStorefrontCart()" id="storefront-cart-btn" class="w-full py-2 bg-kape-main text-white font-bold text-xs rounded-lg">Add to Customer Cart</button>
-                    </div>
-                </div>
-            </div>
+            <!-- Simulated Storefront Canvas (Live Multi-Org Preview) -->
+            <div id="storefront-preview-tabs" class="flex flex-wrap items-center justify-between gap-2 mb-3"></div>
+            <div id="storefront-preview-body" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 overflow-y-auto space-y-4"></div>
         </div>
     </div>
 
@@ -4741,7 +4731,98 @@
         function closeModal(id) { $(id).classList.add('hidden'); }
         function openDrawer(id) { $(id).classList.remove('hidden'); }
         function closeDrawer(id) { $(id).classList.add('hidden'); }
-        function openStorefrontPreviewModal() { openModal('modal-storefront-preview'); }
+        const STOREFRONT_META = {
+            kape: { tagline: 'Freshly roasted Philippine specialty coffee delivered to your doorstep.', accent: 'bg-amber-800 hover:bg-amber-900', tint: 'bg-amber-50 border-amber-200' },
+            likha: { tagline: 'Handwoven Filipino heritage apparel crafted with local artisans.', accent: 'bg-indigo-900 hover:bg-indigo-950', tint: 'bg-indigo-50 border-indigo-200' },
+            pinoytech: { tagline: 'Smart-home security, automation, and IoT solutions for modern living.', accent: 'bg-blue-700 hover:bg-blue-800', tint: 'bg-blue-50 border-blue-200' },
+        };
+
+        function openStorefrontPreviewModal(orgKeyArg) {
+            const orgs = state.orgList.length ? state.orgList : ['kape', 'likha', 'pinoytech'];
+            const initial = orgKeyArg || (state.filters.orgs.length === 1 ? state.filters.orgs[0] : orgs[0]);
+            state.previewOrg = orgs.includes(initial) ? initial : orgs[0];
+            if (!state.previewCart) state.previewCart = {};
+            renderStorefrontPreview();
+            openModal('modal-storefront-preview');
+        }
+
+        function switchStorefrontPreviewOrg(k) {
+            state.previewOrg = k;
+            renderStorefrontPreview();
+        }
+
+        function addPreviewCartItem(prodId) {
+            const k = state.previewOrg;
+            if (!state.previewCart) state.previewCart = {};
+            const cart = state.previewCart[k] || (state.previewCart[k] = []);
+            const prod = state.products.find(p => String(p.id) === String(prodId));
+            if (!prod) return;
+            const existing = cart.find(c => String(c.id) === String(prodId));
+            if (existing) existing.qty += 1;
+            else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+            renderStorefrontPreview();
+            showToast(`Added ${prod.name} to ${getOrgMeta(k).name} preview cart`, 'success');
+        }
+
+        function clearPreviewCart() {
+            if (!state.previewCart) return;
+            state.previewCart[state.previewOrg] = [];
+            renderStorefrontPreview();
+        }
+
+        function renderStorefrontPreview() {
+            const tabsEl = $('storefront-preview-tabs'), bodyEl = $('storefront-preview-body');
+            if (!tabsEl || !bodyEl) return;
+            const orgs = state.orgList.length ? state.orgList : ['kape', 'likha', 'pinoytech'];
+            const k = state.previewOrg || orgs[0];
+            const m = getOrgMeta(k);
+            const meta = STOREFRONT_META[k] || { tagline: 'Official isolated customer storefront.', accent: 'bg-brand-navy hover:bg-slate-800', tint: 'bg-slate-100 border-slate-200' };
+            const cart = (state.previewCart && state.previewCart[k]) || [];
+            const cartCount = cart.reduce((s, c) => s + c.qty, 0);
+            const cartTotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+
+            tabsEl.innerHTML = `
+                <div class="flex flex-wrap gap-1.5">
+                    ${orgs.map(ok => {
+                        const om = getOrgMeta(ok);
+                        const active = ok === k;
+                        return `<button type="button" onclick="switchStorefrontPreviewOrg('${esc(ok)}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-brand-navy text-white border-brand-navy shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${orgLogoImg(ok, 'w-4 h-4')}<span>${esc(om.name)}</span></button>`;
+                    }).join('')}
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-bold text-brand-navy"><i class="fa-solid fa-cart-shopping text-brand-amber mr-1.5"></i>${cartCount} item${cartCount === 1 ? '' : 's'} · ${peso(cartTotal)}</span>
+                    ${cartCount ? `<button type="button" onclick="clearPreviewCart()" class="text-[11px] font-semibold text-slate-500 hover:text-red-600">Clear</button>` : ''}
+                </div>`;
+
+            const prods = state.products.filter(p => p.org === k && p.status !== 'Archived').slice(0, 6);
+            bodyEl.innerHTML = `
+                <div class="rounded-xl border ${meta.tint} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">${orgLogoImg(k, 'w-9 h-9') || `<span class="w-3 h-3 rounded-full ${m.dot}"></span>`}</div>
+                        <div>
+                            <h2 class="text-base font-bold text-brand-navy">${esc(m.name)}</h2>
+                            <p class="text-xs text-slate-600">${esc(meta.tagline)}</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 bg-white/90 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 self-start sm:self-center">Public Storefront View</span>
+                </div>
+                ${prods.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${prods.map(p => `
+                        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col justify-between gap-2.5">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${esc(p.category || 'Catalog')}</span>
+                                    <span class="text-[10px] font-semibold ${p.stock <= p.threshold ? 'text-amber-600' : 'text-emerald-600'}">${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}</span>
+                                </div>
+                                <div class="font-bold text-xs text-brand-navy line-clamp-2">${esc(p.name)}</div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                                <span class="font-bold text-sm text-brand-navy">${peso(p.price)}</span>
+                                <button type="button" onclick="addPreviewCartItem('${esc(p.id)}')" ${p.stock <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 ${meta.accent} disabled:opacity-40 text-white text-[11px] font-bold rounded-lg transition">Add to Cart</button>
+                            </div>
+                        </div>`).join('')}
+                </div>` : '<div class="p-8 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">No published products loaded for this organization yet.</div>'}`;
+        }
 
         function toggleDropdown(id, force) {
             const el = $(id);
