@@ -1523,7 +1523,12 @@
         const formatSlugName = s => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
         // Org logos: drop image files in /logos and they appear automatically (falls back to the colored dot).
-        const ORG_LOGOS = { kape: 'logos/kape.svg', pinoytech: 'logos/pinoytech.svg', likha: 'logos/sinag.svg' };
+        const ORG_LOGOS = { kape: '/logos/kape.png', pinoytech: '/logos/pinoytech.png', likha: '/logos/sinag.png' };
+        function orgLogoImg(key, cls = 'w-5 h-5') {
+            const src = ORG_LOGOS[key];
+            if (!src) return '';
+            return `<img src="${src}" alt="" class="${cls} rounded object-contain inline-block shrink-0 align-middle" onerror="this.style.display='none'">`;
+        }
         function orgLogoHtml(key, m) {
             const src = ORG_LOGOS[key];
             const dot = `<span class="w-3 h-3 rounded-full ${m.dot}"></span>`;
@@ -3094,41 +3099,100 @@
         }
 
         // ---------- Export (CSV / Excel / PDF) ----------
+        const REPORT_BRAND = { navy: [15, 23, 42], gold: [217, 150, 20], slate: [100, 116, 139], light: [248, 250, 252] };
+        const ORG_LOGO_FILES = { kape: '/logos/kape.png', pinoytech: '/logos/pinoytech.png', likha: '/logos/sinag.png' };
+
         function buildExportDataset(kind) {
+            const who = state.user ? (state.user.name || state.user.email || 'Super Admin') : 'Super Admin';
+            const stamp = new Date();
+            const refId = `AGC-${kind === 'products' ? 'PRD' : 'OVW'}-${toIsoYmd(stamp).replace(/-/g, '')}-${String(stamp.getHours()).padStart(2, '0')}${String(stamp.getMinutes()).padStart(2, '0')}`;
+            const base = { generatedBy: who, generatedAt: stamp.toLocaleString('en-PH', { dateStyle: 'long', timeStyle: 'short' }), refId };
+
             if (kind === 'products') {
                 const rows = getFilteredProducts();
+                const low = rows.filter(p => p.stock <= p.threshold).length;
+                const stockValue = rows.reduce((s, p) => s + p.price * p.stock, 0);
+                const orgsIn = [...new Set(rows.map(p => p.org))];
                 return {
+                    ...base,
+                    docTitle: 'Product & Stock Report',
                     title: 'Agila Corp - Products',
-                    file: `agila-products-${toIsoYmd(new Date())}`,
+                    scope: orgsIn.length ? orgsIn.map(k => getOrgMeta(k).name).join(', ') : 'No organizations',
+                    file: `agila-products-${toIsoYmd(stamp)}`,
+                    kpis: [
+                        ['Products', rows.length.toLocaleString('en-PH')],
+                        ['Low stock', low.toLocaleString('en-PH')],
+                        ['Units on hand', rows.reduce((s, p) => s + p.stock, 0).toLocaleString('en-PH')],
+                        ['Stock value (PHP)', stockValue.toLocaleString('en-PH', { maximumFractionDigits: 0 })],
+                    ],
                     tables: [{
                         name: 'Products',
-                        headers: ['Product', 'Organization', 'Category', 'SKU', 'Unit Price (PHP)', 'Stock', 'Low Stock Threshold', 'Status', 'Last Updated'],
-                        rows: rows.map(p => [p.name, getOrgMeta(p.org).name, p.category, p.sku, p.price, p.stock, p.threshold, p.status, p.updated]),
+                        headers: ['Product', 'Organization', 'Category', 'SKU', 'Unit Price (PHP)', 'Stock', 'Low Stock At', 'Stock Value (PHP)', 'Status', 'Last Updated'],
+                        money: [4, 7],
+                        orgCol: 1,
+                        rows: rows.map(p => [p.name, getOrgMeta(p.org).name, p.category, p.sku, p.price, p.stock, p.threshold, +(p.price * p.stock).toFixed(2), p.status, p.updated]),
                     }],
                 };
             }
             if (state.loadStatus !== 'ready') return null;
             const overview = computeOverview(state.filters, state);
             const ts = computeTimeseries(state.filters, state.filters.metric, state.filters.granularity, state);
-            const row = (name, c) => [
-                name, +c.revenue.toFixed(2), c.orders, +c.avgOrderValue.toFixed(2), c.unitsSold,
-                c.newCustomers !== null ? c.newCustomers : 'N/A', c.lowStockSkus, c.totalSkus,
-                c.stockHealthPct !== null ? c.stockHealthPct.toFixed(1) + '%' : 'N/A',
-                c.suppliersActive, c.suppliersOnHold, c.topProduct ? c.topProduct.byRevenue.name : 'N/A',
+            const bounds = resolvePeriodBounds(state.filters);
+            const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
+            const c = overview.consolidated.current;
+            const row = (name, x) => [
+                name, +x.revenue.toFixed(2), x.orders, +x.avgOrderValue.toFixed(2), x.unitsSold,
+                x.newCustomers !== null ? x.newCustomers : 'N/A', x.lowStockSkus, x.totalSkus,
+                x.stockHealthPct !== null ? x.stockHealthPct.toFixed(1) + '%' : 'N/A',
+                x.suppliersActive, x.suppliersOnHold, x.topProduct ? x.topProduct.byRevenue.name : 'N/A',
             ];
+            const orders = state.orders
+                .filter(inScope)
+                .filter(o => o.placedAtMs >= startMs && o.placedAtMs <= endMs)
+                .sort((a, b) => b.placedAtMs - a.placedAtMs);
+            const share = k => c.revenue ? ((overview.byOrg[k].current.revenue / c.revenue) * 100).toFixed(1) + '%' : '0.0%';
             return {
+                ...base,
+                docTitle: 'Group Executive Overview',
                 title: `Agila Corp - Overview (${overview.period.label})`,
-                file: `agila-overview-${state.filters.period}-${toIsoYmd(new Date())}`,
+                scope: overview.activeOrgs.map(k => getOrgMeta(k).name).join(', ') || 'All organizations',
+                period: overview.period.label,
+                compare: overview.period.cmpLabel || 'Compare: Off',
+                file: `agila-overview-${state.filters.period}-${toIsoYmd(stamp)}`,
+                kpis: [
+                    ['Total revenue', peso(c.revenue)],
+                    ['Total orders', c.orders.toLocaleString('en-PH')],
+                    ['Avg order value', c.orders ? peso(c.avgOrderValue) : '-'],
+                    ['Units sold', c.unitsSold.toLocaleString('en-PH')],
+                ],
                 tables: [
                     {
                         name: 'Summary',
                         headers: ['Scope', 'Revenue (PHP)', 'Orders', 'Avg Order Value (PHP)', 'Units Sold', 'New Customers', 'Low Stock SKUs', 'Total SKUs', 'Stock Health', 'Active Suppliers', 'Suppliers On Hold', 'Top Product'],
-                        rows: [row('Consolidated (Filtered)', overview.consolidated.current), ...overview.activeOrgs.map(k => row(getOrgMeta(k).name, overview.byOrg[k].current))],
+                        money: [1, 3],
+                        orgCol: 0,
+                        rows: [row('Consolidated (Filtered)', c), ...overview.activeOrgs.map(k => row(getOrgMeta(k).name, overview.byOrg[k].current))],
+                    },
+                    {
+                        name: 'Revenue Share',
+                        headers: ['Organization', 'Revenue (PHP)', 'Share of Group', 'Orders'],
+                        money: [1],
+                        orgCol: 0,
+                        rows: overview.activeOrgs.map(k => [getOrgMeta(k).name, +overview.byOrg[k].current.revenue.toFixed(2), share(k), overview.byOrg[k].current.orders]),
                     },
                     {
                         name: 'Trend',
                         headers: [`${METRIC_META[ts.metric].label} (${ts.granularity})`, ...ts.activeOrgs.map(k => getOrgMeta(k).name), 'Consolidated Total'],
+                        money: ts.metric === 'revenue' || ts.metric === 'aov' ? ts.activeOrgs.map((_, i) => i + 1).concat([ts.activeOrgs.length + 1]) : [],
                         rows: ts.labels.map((lbl, i) => [lbl, ...ts.activeOrgs.map(k => ts.seriesByOrg[k][i]), ts.totalSeries[i]]),
+                    },
+                    {
+                        name: 'Orders',
+                        headers: ['Order Ref', 'Organization', 'Customer', 'Date', 'Payment', 'Fulfilment', 'Total (PHP)'],
+                        money: [6],
+                        orgCol: 1,
+                        cap: 400,
+                        rows: orders.map(o => [o.id, getOrgMeta(o.org).name, o.customer, o.date, o.payStatus, o.fulStatus, +Number(o.total || 0).toFixed(2)]),
                     },
                 ],
             };
@@ -3141,45 +3205,149 @@
             const btn = (fmt, icon, color, label, hint) => `<button type="button" onclick="runExport('${fmt}')" class="w-full flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:bg-slate-50 text-left"><i class="fa-solid ${icon} ${color} text-lg w-6 text-center"></i><span><span class="block text-xs font-bold text-brand-navy">${label}</span><span class="block text-[11px] text-slate-500">${hint}</span></span></button>`;
             openOverlay({
                 title: 'Export report',
-                subtitle: esc(ds.title),
+                subtitle: esc(ds.docTitle) + ' · ' + esc(ds.refId),
                 size: 'max-w-sm',
-                body: `<div class="space-y-2">${btn('xlsx', 'fa-file-excel', 'text-emerald-600', 'Excel (.xlsx)', 'One sheet per table')}${btn('pdf', 'fa-file-pdf', 'text-red-600', 'PDF (.pdf)', 'Print-ready report')}${btn('csv', 'fa-file-csv', 'text-slate-500', 'CSV (.csv)', 'Plain text, opens anywhere')}</div>`,
+                body: `<div class="space-y-2">${btn('pdf', 'fa-file-pdf', 'text-red-600', 'PDF report', 'Branded report with KPIs, logos and page numbers')}${btn('xlsx', 'fa-file-excel', 'text-emerald-600', 'Excel workbook', 'Cover sheet plus one formatted sheet per table')}${btn('csv', 'fa-file-csv', 'text-slate-500', 'CSV', 'Plain text, opens anywhere')}</div>`,
             });
         }
 
-        function runExport(fmt) {
+        async function loadImageData(url) {
+            try {
+                const blob = await (await fetch(url)).blob();
+                return await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(blob); });
+            } catch (e) { return null; }
+        }
+
+        function exportToPdf(ds, logos) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+            const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+            const M = 40, B = REPORT_BRAND;
+            const orgKeyByName = {};
+            state.orgList.forEach(k => { orgKeyByName[getOrgMeta(k).name] = k; });
+
+            // Cover header band
+            doc.setFillColor(...B.navy); doc.rect(0, 0, W, 92, 'F');
+            doc.setFillColor(...B.gold); doc.rect(0, 92, W, 4, 'F');
+            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text('AGILA CORP.', M, 44);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(217, 150, 20); doc.text('GROUP SUPER ADMIN  |  CONFIDENTIAL', M, 60);
+            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(ds.docTitle, W - M, 40, { align: 'right' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Ref ${ds.refId}`, W - M, 56, { align: 'right' });
+            // org logos in header
+            let lx = W - M;
+            Object.keys(logos).reverse().forEach(k => { if (logos[k]) { lx -= 26; try { doc.addImage(logos[k], 'PNG', lx, 64, 20, 20); } catch (e) { } lx -= 6; } });
+
+            // Meta block
+            doc.setTextColor(...B.navy); doc.setFontSize(9);
+            const meta = [['Scope', ds.scope], ['Period', ds.period || 'Current view'], ['Comparison', ds.compare || '-'], ['Generated', ds.generatedAt], ['Prepared by', ds.generatedBy]];
+            let y = 122;
+            meta.forEach(([k, v], i) => {
+                const col = i % 3, rowI = Math.floor(i / 3);
+                const x = M + col * ((W - 2 * M) / 3), yy = y + rowI * 28;
+                doc.setFont('helvetica', 'bold'); doc.setTextColor(...B.slate); doc.setFontSize(7.5); doc.text(k.toUpperCase(), x, yy);
+                doc.setFont('helvetica', 'normal'); doc.setTextColor(...B.navy); doc.setFontSize(10);
+                doc.text(doc.splitTextToSize(String(v), (W - 2 * M) / 3 - 14)[0], x, yy + 12);
+            });
+            y += 66;
+
+            // KPI tiles
+            const tileW = (W - 2 * M - 3 * 12) / 4;
+            ds.kpis.forEach(([label, value], i) => {
+                const x = M + i * (tileW + 12);
+                doc.setFillColor(...B.light); doc.setDrawColor(226, 232, 240); doc.roundedRect(x, y, tileW, 54, 6, 6, 'FD');
+                doc.setFillColor(...B.gold); doc.rect(x, y + 8, 3, 38, 'F');
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...B.slate); doc.text(label.toUpperCase(), x + 14, y + 20);
+                doc.setFontSize(15); doc.setTextColor(...B.navy); doc.text(String(value).replace(/\u20b1/g, 'PHP '), x + 14, y + 40);
+            });
+            y += 74;
+
+            const fmtCell = (t, ci, v) => (typeof v === 'number' ? (t.money && t.money.includes(ci) ? v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('en-PH')) : String(v ?? ''));
+            ds.tables.forEach(t => {
+                const rows = t.cap ? t.rows.slice(0, t.cap) : t.rows;
+                if (y > H - 120) { doc.addPage(); y = 50; }
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...B.navy); doc.text(t.name, M, y);
+                doc.setFillColor(...B.gold); doc.rect(M, y + 4, 28, 2, 'F');
+                doc.autoTable({
+                    startY: y + 12, head: [t.headers], body: rows.map(r => r.map((v, ci) => fmtCell(t, ci, v))),
+                    styles: { fontSize: 8, cellPadding: 4, textColor: B.navy },
+                    headStyles: { fillColor: B.navy, textColor: 255, fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: B.light },
+                    columnStyles: Object.fromEntries(t.headers.map((_, ci) => [ci, { halign: rows.length && typeof t.rows[0][ci] === 'number' ? 'right' : 'left' }])),
+                    margin: { left: M, right: M, top: 50, bottom: 40 },
+                    didDrawCell: d => {
+                        if (d.section === 'body' && t.orgCol === d.column.index) {
+                            const k = orgKeyByName[d.cell.raw] || Object.keys(orgKeyByName).find(n => String(d.cell.raw).startsWith(n)) && orgKeyByName[Object.keys(orgKeyByName).find(n => String(d.cell.raw).startsWith(n))];
+                            if (k && logos[k]) { try { doc.addImage(logos[k], 'PNG', d.cell.x + 3, d.cell.y + 3, 10, 10); } catch (e) { } }
+                        }
+                    },
+                    willDrawCell: d => { if (d.section === 'body' && t.orgCol === d.column.index && Object.keys(orgKeyByName).some(n => String(d.cell.raw).startsWith(n))) d.cell.styles.cellPadding = { top: 4, bottom: 4, right: 4, left: 17 }; },
+                });
+                y = doc.lastAutoTable.finalY + 8;
+                if (t.cap && t.rows.length > t.cap) {
+                    doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(...B.slate);
+                    doc.text(`Showing the latest ${t.cap} of ${t.rows.length.toLocaleString('en-PH')} rows. Export Excel for the complete list.`, M, y + 6);
+                    y += 12;
+                }
+                y += 22;
+            });
+
+            // Header strip + footer on every page
+            const pages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= pages; p++) {
+                doc.setPage(p);
+                if (p > 1) { doc.setFillColor(...B.navy); doc.rect(0, 0, W, 26, 'F'); doc.setFillColor(...B.gold); doc.rect(0, 26, W, 2, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('AGILA CORP.', M, 17); doc.setFont('helvetica', 'normal'); doc.text(ds.docTitle, W - M, 17, { align: 'right' }); }
+                doc.setDrawColor(226, 232, 240); doc.line(M, H - 28, W - M, H - 28);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...B.slate);
+                doc.text(`Agila Corp. - Confidential. For internal use by authorized administrators only.  |  ${ds.refId}`, M, H - 16);
+                doc.text(`Page ${p} of ${pages}`, W - M, H - 16, { align: 'right' });
+            }
+            doc.save(`${ds.file}.pdf`);
+        }
+
+        function exportToExcel(ds) {
+            const wb = XLSX.utils.book_new();
+            const cover = [
+                ['AGILA CORP.'], ['Group Super Admin - Confidential'], [],
+                ['Report', ds.docTitle], ['Reference', ds.refId], ['Scope', ds.scope],
+                ['Period', ds.period || 'Current view'], ['Comparison', ds.compare || '-'],
+                ['Generated', ds.generatedAt], ['Prepared by', ds.generatedBy], [],
+                ['Key figures'], ...ds.kpis.map(([k, v]) => [k, String(v)]), [],
+                ['Sheets'], ...ds.tables.map(t => [t.name, `${t.rows.length.toLocaleString('en-PH')} rows`]),
+            ];
+            const cws = XLSX.utils.aoa_to_sheet(cover);
+            cws['!cols'] = [{ wch: 22 }, { wch: 60 }];
+            XLSX.utils.book_append_sheet(wb, cws, 'Cover');
+            ds.tables.forEach(t => {
+                const ws = XLSX.utils.aoa_to_sheet([t.headers, ...t.rows]);
+                ws['!cols'] = t.headers.map((h, i) => ({ wch: Math.min(42, Math.max(String(h).length, ...t.rows.slice(0, 500).map(r => String(r[i] ?? '').length)) + 2) }));
+                ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: t.rows.length, c: t.headers.length - 1 } }) };
+                (t.money || []).forEach(ci => t.rows.forEach((_, ri) => { const cell = ws[XLSX.utils.encode_cell({ r: ri + 1, c: ci })]; if (cell && typeof cell.v === 'number') cell.z = '#,##0.00'; }));
+                XLSX.utils.book_append_sheet(wb, ws, t.name.slice(0, 31));
+            });
+            XLSX.writeFile(wb, `${ds.file}.xlsx`);
+        }
+
+        async function runExport(fmt) {
             const ds = state.pendingExport;
             if (!ds) return;
             const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            if (fmt === 'csv') {
-                const lines = [];
-                ds.tables.forEach(t => { lines.push(csvCell(t.name)); lines.push(t.headers.map(csvCell).join(',')); t.rows.forEach(r => lines.push(r.map(csvCell).join(','))); lines.push(''); });
-                downloadFile(`${ds.file}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
-            } else if (fmt === 'xlsx') {
-                if (!window.XLSX) return showToast('Excel library failed to load. Check your connection and refresh.', 'error');
-                const wb = XLSX.utils.book_new();
-                ds.tables.forEach(t => {
-                    const ws = XLSX.utils.aoa_to_sheet([t.headers, ...t.rows]);
-                    ws['!cols'] = t.headers.map((h, i) => ({ wch: Math.min(40, Math.max(String(h).length, ...t.rows.map(r => String(r[i] ?? '').length)) + 2) }));
-                    XLSX.utils.book_append_sheet(wb, ws, t.name.slice(0, 31));
-                });
-                XLSX.writeFile(wb, `${ds.file}.xlsx`);
-            } else if (fmt === 'pdf') {
-                if (!window.jspdf || !window.jspdf.jsPDF) return showToast('PDF library failed to load. Check your connection and refresh.', 'error');
-                const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
-                let y = 40;
-                doc.setFontSize(14); doc.text(ds.title, 40, y);
-                doc.setFontSize(9); doc.text(`Generated ${todayLabel()}`, 40, y + 14);
-                y += 30;
-                ds.tables.forEach(t => {
-                    doc.setFontSize(11); doc.text(t.name, 40, y);
-                    doc.autoTable({
-                        startY: y + 6, head: [t.headers], body: t.rows.map(r => r.map(c => typeof c === 'number' ? c.toLocaleString('en-PH') : String(c ?? ''))),
-                        styles: { fontSize: 8 }, headStyles: { fillColor: [15, 23, 42] }, margin: { left: 40, right: 40 },
-                    });
-                    y = doc.lastAutoTable.finalY + 24;
-                });
-                doc.save(`${ds.file}.pdf`);
+            try {
+                if (fmt === 'csv') {
+                    const lines = [csvCell(ds.docTitle), csvCell(`${ds.refId} | ${ds.generatedAt} | ${ds.generatedBy}`), ''];
+                    ds.tables.forEach(t => { lines.push(csvCell(t.name)); lines.push(t.headers.map(csvCell).join(',')); t.rows.forEach(r => lines.push(r.map(csvCell).join(','))); lines.push(''); });
+                    downloadFile(`${ds.file}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+                } else if (fmt === 'xlsx') {
+                    if (!window.XLSX) return showToast('Excel library failed to load. Check your connection and refresh.', 'error');
+                    exportToExcel(ds);
+                } else if (fmt === 'pdf') {
+                    if (!window.jspdf || !window.jspdf.jsPDF) return showToast('PDF library failed to load. Check your connection and refresh.', 'error');
+                    const logos = {};
+                    await Promise.all(Object.keys(ORG_LOGO_FILES).filter(k => state.orgList.includes(k)).map(async k => { logos[k] = await loadImageData(ORG_LOGO_FILES[k]); }));
+                    exportToPdf(ds, logos);
+                }
+            } catch (e) {
+                console.error(e);
+                return showToast('Export failed: ' + (e.message || e), 'error');
             }
             closeOverlay();
             showToast(`Exported as ${fmt.toUpperCase()}`, 'success');
@@ -3296,7 +3464,7 @@
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const pill = (label, extra = '') => `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${STATUS_BADGE[label] || 'bg-slate-100 text-slate-700'} ${extra}">${esc(label)}</span>`;
-        const orgTag = org => { const m = getOrgMeta(org); return `<span class="px-2 py-0.5 text-[10px] font-bold rounded uppercase ${m.badge}">${esc(m.tag || org)}</span>`; };
+        const orgTag = org => { const m = getOrgMeta(org); return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold rounded uppercase ${m.badge}">${orgLogoImg(org, 'w-4 h-4')}${esc(m.tag || org)}</span>`; };
         const inScope = item => !state.filters.orgs.length || state.filters.orgs.includes(item.org);
         const todayLabel = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
         const emptyRow = (cols, msg) => `<tr><td colspan="${cols}" class="p-8 text-center text-sm text-slate-500">${msg}</td></tr>`;
@@ -3851,7 +4019,7 @@
             $('product-count-label').textContent = `Showing ${rows.length} Product${rows.length === 1 ? '' : 's'}`;
             $('products-table-body').innerHTML = rows.length ? rows.map(p => `
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
-                    <td class="p-3.5 font-bold text-brand-navy">${esc(p.name)}</td>
+                    <td class="p-3.5 font-bold text-brand-navy"><span class="inline-flex items-center gap-2">${orgLogoImg(p.org, 'w-6 h-6')}<span>${esc(p.name)}</span></span></td>
                     <td class="p-3.5">${orgTag(p.org)}</td>
                     <td class="p-3.5 text-slate-600">${esc(p.category)}</td>
                     <td class="p-3.5 font-mono text-slate-500">${esc(p.sku)}</td>
@@ -3927,7 +4095,7 @@
             $('inventory-table-body').innerHTML = rows.length ? banner + rows.map(p => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5">
-                        <div class="font-semibold text-brand-navy">${esc(p.name)}</div>
+                        <div class="font-semibold text-brand-navy inline-flex items-center gap-2">${orgLogoImg(p.org, 'w-6 h-6')}<span>${esc(p.name)}</span></div>
                         <div class="text-[10px] font-mono text-slate-400 mt-0.5">${esc(p.sku)}</div>
                     </td>
                     <td class="p-3.5">${orgTag(p.org)}</td>
@@ -3973,7 +4141,7 @@
             $('orders-table-body').innerHTML = rows.length
                 ? banner + rows.map(o => `
                 <tr class="hover:bg-slate-50">
-                    <td class="p-3.5 font-mono font-bold text-brand-navy">${esc(o.id)}</td>
+                    <td class="p-3.5 font-mono font-bold text-brand-navy"><span class="inline-flex items-center gap-2">${orgLogoImg(o.org, 'w-6 h-6')}<span>${esc(o.id)}</span></span></td>
                     <td class="p-3.5">${orgTag(o.org)}</td>
                     <td class="p-3.5 text-slate-800 font-medium">${esc(o.customer)}</td>
                     <td class="p-3.5 text-slate-400">${esc(o.date)}</td>
