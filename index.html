@@ -293,8 +293,8 @@
                 </nav>
             </div>
 
-            <!-- Role Simulator Footer Controls -->
-            <div class="p-3 border-t border-slate-700/50 bg-slate-900/60">
+            <!-- Role Simulator Footer Controls (hidden in production; pass ?demo=1 to show) -->
+            <div id="role-simulator-footer" class="hidden p-3 border-t border-slate-700/50 bg-slate-900/60">
                 <div class="sidebar-text">
                     <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-1">Demo: view as role</label>
                     <select id="role-simulator-select" onchange="switchRoleMode(this.value)" class="w-full bg-slate-800 text-white text-xs px-2 py-1.5 rounded border border-slate-700 focus:outline-none">
@@ -610,14 +610,14 @@
                             <div class="space-y-3">
                                 <div>
                                     <span class="text-[11px] text-slate-500">Quarterly Sales</span>
-                                    <div id="bi-sales-kape" class="text-xl font-bold text-brand-navy">₱3,450,800.00</div>
-                                    <span class="text-[10px] text-emerald-600 font-semibold"><i class="fa-solid fa-arrow-up"></i> +12.4% vs last Q</span>
+                                    <div id="bi-sales-kape" class="text-xl font-bold text-brand-navy">—</div>
+                                    <span id="bi-delta-kape" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                                    <div><span class="block text-[10px] text-slate-400">Gross Margin</span><span class="font-bold text-xs text-slate-800">52.4%</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-kape" class="font-bold text-xs text-slate-800">₱1,106.00</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Fulfillment Speed</span><span class="font-bold text-xs text-emerald-600">1.2 Days</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Return Rate</span><span class="font-bold text-xs text-emerald-600">0.8%</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-kape" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-kape" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Stock Health</span><span id="bi-stock-kape" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Cancel Rate</span><span id="bi-cancel-kape" class="font-bold text-xs text-slate-800">—</span></div>
                                 </div>
                             </div>
                         </div>
@@ -636,14 +636,14 @@
                             <div class="space-y-3">
                                 <div>
                                     <span class="text-[11px] text-slate-500">Quarterly Sales</span>
-                                    <div id="bi-sales-likha" class="text-xl font-bold text-brand-navy">₱4,820,400.00</div>
-                                    <span class="text-[10px] text-emerald-600 font-semibold"><i class="fa-solid fa-arrow-up"></i> +18.9% vs last Q</span>
+                                    <div id="bi-sales-likha" class="text-xl font-bold text-brand-navy">—</div>
+                                    <span id="bi-delta-likha" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                                    <div><span class="block text-[10px] text-slate-400">Gross Margin</span><span class="font-bold text-xs text-slate-800">46.1%</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-likha" class="font-bold text-xs text-slate-800">₱1,943.00</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Fulfillment Speed</span><span class="font-bold text-xs text-slate-800">2.1 Days</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Return Rate</span><span class="font-bold text-xs text-amber-600">2.4%</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-likha" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-likha" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Stock Health</span><span id="bi-stock-likha" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Cancel Rate</span><span id="bi-cancel-likha" class="font-bold text-xs text-slate-800">—</span></div>
                                 </div>
                             </div>
                         </div>
@@ -662,14 +662,14 @@
                             <div class="space-y-3">
                                 <div>
                                     <span class="text-[11px] text-slate-500">Quarterly Sales</span>
-                                    <div id="bi-sales-pinoytech" class="text-xl font-bold text-brand-navy">₱6,579,000.00</div>
-                                    <span class="text-[10px] text-emerald-600 font-semibold"><i class="fa-solid fa-arrow-up"></i> +24.1% vs last Q</span>
+                                    <div id="bi-sales-pinoytech" class="text-xl font-bold text-brand-navy">—</div>
+                                    <span id="bi-delta-pinoytech" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                                    <div><span class="block text-[10px] text-slate-400">Gross Margin</span><span class="font-bold text-xs text-slate-800">47.8%</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-pinoytech" class="font-bold text-xs text-slate-800">₱2,333.00</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Fulfillment Speed</span><span class="font-bold text-xs text-emerald-600">1.5 Days</span></div>
-                                    <div><span class="block text-[10px] text-slate-400">Return Rate</span><span class="font-bold text-xs text-emerald-600">1.1%</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-pinoytech" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Avg Order Value</span><span id="bi-aov-pinoytech" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Stock Health</span><span id="bi-stock-pinoytech" class="font-bold text-xs text-slate-800">—</span></div>
+                                    <div><span class="block text-[10px] text-slate-400">Cancel Rate</span><span id="bi-cancel-pinoytech" class="font-bold text-xs text-slate-800">—</span></div>
                                 </div>
                             </div>
                         </div>
@@ -867,6 +867,9 @@
                             <button onclick="refreshOrders(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition border border-slate-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-arrows-rotate"></i> Refresh Feed
                             </button>
+                            <button type="button" onclick="openExportMenu('orders')" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export text-emerald-600"></i> Export
+                            </button>
                         </div>
                     </div>
 
@@ -913,10 +916,15 @@
                             <h1 class="text-xl font-bold text-brand-navy">Suppliers & Customer Entities Directory</h1>
                             <p class="text-xs text-slate-500 mt-1">Unified records for vendor supply partners and multi-organization customers</p>
                         </div>
-                        <!-- Inner Tab Switcher -->
-                        <div class="flex bg-slate-100 p-1 rounded-lg text-xs font-bold">
-                            <button onclick="switchPartnerTab('suppliers')" id="tab-btn-suppliers" class="px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs">Suppliers Directory</button>
-                            <button onclick="switchPartnerTab('customers')" id="tab-btn-customers" class="px-4 py-1.5 text-slate-600 hover:text-brand-navy">Customer Directory</button>
+                        <!-- Inner Tab Switcher & Export -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex bg-slate-100 p-1 rounded-lg text-xs font-bold">
+                                <button onclick="switchPartnerTab('suppliers')" id="tab-btn-suppliers" class="px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs">Suppliers Directory</button>
+                                <button onclick="switchPartnerTab('customers')" id="tab-btn-customers" class="px-4 py-1.5 text-slate-600 hover:text-brand-navy">Customer Directory</button>
+                            </div>
+                            <button type="button" onclick="openExportMenu('partners')" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export text-emerald-600"></i> Export
+                            </button>
                         </div>
                     </div>
 
@@ -1118,7 +1126,7 @@
                         </div>
                         <div class="flex gap-2 items-center">
                             <input type="text" id="audit-search" onkeyup="renderAudit()" placeholder="Search activity..." class="bg-slate-50 border border-slate-300 rounded-lg text-xs px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-amber">
-                            <button onclick="exportAuditCSV()" class="px-3 py-2 bg-brand-navy text-white text-xs font-semibold rounded-lg hover:bg-slate-800 flex items-center gap-2"><i class="fa-solid fa-download"></i> CSV</button>
+                            <button type="button" onclick="openExportMenu('audit')" class="px-3 py-2 bg-brand-navy text-white text-xs font-semibold rounded-lg hover:bg-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-export text-amber-400"></i> Export</button>
                         </div>
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto">
@@ -3110,9 +3118,100 @@
         function buildExportDataset(kind) {
             const who = state.user ? (state.user.name || state.user.email || 'Super Admin') : 'Super Admin';
             const stamp = new Date();
-            const refId = `AGC-${kind === 'products' ? 'PRD' : 'OVW'}-${toIsoYmd(stamp).replace(/-/g, '')}-${String(stamp.getHours()).padStart(2, '0')}${String(stamp.getMinutes()).padStart(2, '0')}`;
+            const refCode = { products: 'PRD', orders: 'ORD', partners: 'PRT', audit: 'AUD', overview: 'OVW' }[kind] || 'RPT';
+            const refId = `AGC-${refCode}-${toIsoYmd(stamp).replace(/-/g, '')}-${String(stamp.getHours()).padStart(2, '0')}${String(stamp.getMinutes()).padStart(2, '0')}`;
             const base = { generatedBy: who, generatedAt: stamp.toLocaleString('en-PH', { dateStyle: 'long', timeStyle: 'short' }), refId };
 
+            if (kind === 'orders') {
+                const bounds = resolvePeriodBounds(state.filters);
+                const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
+                const orgScoped = state.orders.filter(inScope);
+                const scoped = state.ordersPeriodFilter ? orgScoped.filter(o => o.placedAtMs >= startMs && o.placedAtMs <= endMs) : orgScoped;
+                const rows = state.orderStatusTab === 'All' ? scoped : scoped.filter(o => o.fulStatus === state.orderStatusTab);
+                const active = rows.filter(o => !isCancelled(o.rawStatus));
+                const rev = active.reduce((s, o) => s + Number(o.total || 0), 0);
+                const orgsIn = [...new Set(rows.map(o => o.org))];
+                return {
+                    ...base,
+                    docTitle: 'Consolidated Orders Report',
+                    title: 'Agila Corp - Orders',
+                    scope: orgsIn.length ? orgsIn.map(k => getOrgMeta(k).name).join(', ') : 'No organizations',
+                    period: state.ordersPeriodFilter ? bounds.label : 'All dates',
+                    file: `agila-orders-${toIsoYmd(stamp)}`,
+                    kpis: [
+                        ['Total orders', rows.length.toLocaleString('en-PH')],
+                        ['Active orders', active.length.toLocaleString('en-PH')],
+                        ['Net revenue', peso(rev)],
+                        ['Avg order value', active.length ? peso(rev / active.length) : '-'],
+                    ],
+                    tables: [{
+                        name: 'Orders',
+                        headers: ['Order Ref', 'Organization', 'Customer', 'Date', 'Payment', 'Fulfilment', 'Total (PHP)'],
+                        money: [6],
+                        orgCol: 1,
+                        cap: 500,
+                        rows: rows.map(o => [o.id, getOrgMeta(o.org).name, o.customer, o.date, o.payStatus, o.fulStatus, +Number(o.total || 0).toFixed(2)]),
+                    }],
+                };
+            }
+            if (kind === 'partners') {
+                const sup = state.suppliers.filter(inScope);
+                const cus = state.customers.filter(inScope);
+                const orgsIn = [...new Set([...sup.map(s => s.org), ...cus.map(c => c.org)])];
+                const totalLtv = cus.reduce((s, c) => s + Number(c.ltv || 0), 0);
+                return {
+                    ...base,
+                    docTitle: 'Suppliers & Customers Directory',
+                    title: 'Agila Corp - Partners & Entities',
+                    scope: orgsIn.length ? orgsIn.map(k => getOrgMeta(k).name).join(', ') : 'All organizations',
+                    file: `agila-partners-${toIsoYmd(stamp)}`,
+                    kpis: [
+                        ['Suppliers', sup.length.toLocaleString('en-PH')],
+                        ['Active suppliers', sup.filter(s => s.status === 'Active').length.toLocaleString('en-PH')],
+                        ['Customers', cus.length.toLocaleString('en-PH')],
+                        ['Customer LTV', peso(totalLtv)],
+                    ],
+                    tables: [
+                        {
+                            name: 'Suppliers',
+                            headers: ['Supplier', 'Organization', 'Contact', 'Category', 'Status', 'Last Purchase'],
+                            orgCol: 1,
+                            rows: sup.map(s => [s.name, getOrgMeta(s.org).name, s.contact, s.category, s.status, s.last]),
+                        },
+                        {
+                            name: 'Customers',
+                            headers: ['Customer', 'Type', 'Organization', 'Lifetime Value (PHP)', 'Orders', 'Last Order'],
+                            money: [3],
+                            orgCol: 2,
+                            cap: 500,
+                            rows: cus.map(c => [c.name, c.type, getOrgMeta(c.org).name, +Number(c.ltv || 0).toFixed(2), c.orders, c.last]),
+                        },
+                    ],
+                };
+            }
+            if (kind === 'audit') {
+                const rows = getCombinedAuditRows();
+                return {
+                    ...base,
+                    docTitle: 'System Audit Log',
+                    title: 'Agila Corp - Audit Log',
+                    scope: 'Group Administration',
+                    file: `agila-audit-log-${toIsoYmd(stamp)}`,
+                    kpis: [
+                        ['Log entries', rows.length.toLocaleString('en-PH')],
+                        ['Actors', new Set(rows.map(r => r.who)).size.toLocaleString('en-PH')],
+                        ['Scopes', new Set(rows.map(r => r.org)).size.toLocaleString('en-PH')],
+                        ['Latest', rows[0] ? rows[0].at : '-'],
+                    ],
+                    tables: [{
+                        name: 'Audit Log',
+                        headers: ['When', 'Who', 'Scope', 'Action', 'Detail'],
+                        orgCol: 2,
+                        cap: 500,
+                        rows: rows.map(a => [a.at, a.who, a.org === 'all' ? 'Group' : getOrgMeta(a.org).name, a.action, a.detail]),
+                    }],
+                };
+            }
             if (kind === 'products') {
                 const rows = getFilteredProducts();
                 const low = rows.filter(p => p.stock <= p.threshold).length;
@@ -3976,6 +4075,7 @@
 
         // ---------- Rendering ----------
         function renderAll() {
+            if ($('role-simulator-footer')) $('role-simulator-footer').classList.toggle('hidden', !location.search.includes('demo=1'));
             renderOverview();
             renderProductsTable();
             renderInventoryTable();
@@ -4341,12 +4441,34 @@
         }
 
         function renderReportsMetrics() {
-            const bounds = resolvePeriodBounds({ period: 'qtd', compare: 'off' });
-            const ov = computeOverview({ orgs: [], period: 'qtd', compare: 'off' }, state);
+            const bounds = resolvePeriodBounds({ period: 'qtd', compare: 'prev' });
+            const ov = computeOverview({ orgs: [], period: 'qtd', compare: 'prev' }, state);
+            const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
             state.orgList.forEach(k => {
-                const cur = ov.byOrg[k] ? ov.byOrg[k].current : { revenue: 0, avgOrderValue: 0 };
+                const entry = ov.byOrg[k];
+                const cur = entry ? entry.current : { revenue: 0, orders: 0, avgOrderValue: 0, totalSkus: 0, stockHealthPct: 0 };
+                const dRev = entry && entry.deltaPct ? entry.deltaPct.revenue : null;
                 setText('bi-sales-' + k, peso(cur.revenue));
-                setText('bi-aov-' + k, peso(cur.avgOrderValue));
+                setText('bi-orders-' + k, cur.orders.toLocaleString());
+                setText('bi-aov-' + k, cur.orders ? peso(cur.avgOrderValue) : '—');
+                setText('bi-stock-' + k, cur.totalSkus ? `${cur.stockHealthPct.toFixed(0)}% Healthy` : '—');
+
+                const qOrders = state.orders.filter(o => o.org === k && o.placedAtMs >= startMs && o.placedAtMs <= endMs);
+                const cancelCnt = qOrders.filter(o => isCancelled(o.rawStatus)).length;
+                const cancelRate = qOrders.length ? ((cancelCnt / qOrders.length) * 100).toFixed(1) + '%' : '0.0%';
+                setText('bi-cancel-' + k, cancelRate);
+
+                const deltaEl = $('bi-delta-' + k);
+                if (deltaEl) {
+                    if (dRev === null) {
+                        deltaEl.className = 'text-[10px] text-slate-400 font-semibold';
+                        deltaEl.textContent = '— vs prev Q';
+                    } else {
+                        const up = dRev >= 0;
+                        deltaEl.className = `text-[10px] ${up ? 'text-emerald-600' : 'text-red-600'} font-semibold`;
+                        deltaEl.innerHTML = `<i class="fa-solid fa-arrow-${up ? 'up' : 'down'}"></i> ${up ? '+' : ''}${dRev.toFixed(1)}% vs prev Q`;
+                    }
+                }
             });
 
             if (channelChart) {
