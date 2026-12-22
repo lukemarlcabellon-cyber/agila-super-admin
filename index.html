@@ -231,7 +231,7 @@
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 sidebar-text">Viewing data for</label>
                     <button id="org-switcher-btn" onclick="toggleOrgDropdown()" class="w-full bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-left flex items-center justify-between transition group">
                         <div class="flex items-center gap-2 overflow-hidden">
-                            <span id="current-org-badge" class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                            <span id="current-org-badge" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0"><span class="w-3 h-3 rounded-full bg-amber-400"></span></span>
                             <div class="sidebar-text truncate">
                                 <div id="current-org-name" class="text-xs font-semibold text-white truncate">All Organizations</div>
                                 <div id="current-org-sub" class="text-[10px] text-slate-400 truncate">Consolidated Group View</div>
@@ -599,8 +599,8 @@
                         <!-- Kape Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-kape-light text-kape-main flex items-center justify-center font-bold text-lg">
-                                    <i class="fa-solid fa-mug-hot"></i>
+                                <div class="w-10 h-10 rounded-xl bg-kape-light text-kape-main flex items-center justify-center font-bold text-lg overflow-hidden p-1">
+                                    <img src="/logos/kape.png" alt="Kape Alpas logo" class="w-full h-full object-contain">
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-brand-navy">Kape Alpas</h3>
@@ -625,8 +625,8 @@
                         <!-- Sinag Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-likha-light text-likha-main flex items-center justify-center font-bold text-lg">
-                                    <i class="fa-solid fa-shirt"></i>
+                                <div class="w-10 h-10 rounded-xl bg-likha-light text-likha-main flex items-center justify-center font-bold text-lg overflow-hidden p-1">
+                                    <img src="/logos/sinag.png" alt="Sinag Apparel logo" class="w-full h-full object-contain">
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-brand-navy">Sinag Apparel</h3>
@@ -651,8 +651,8 @@
                         <!-- PinoyTech Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-pinoytech-light text-pinoytech-main flex items-center justify-center font-bold text-lg">
-                                    <i class="fa-solid fa-microchip"></i>
+                                <div class="w-10 h-10 rounded-xl bg-pinoytech-light text-pinoytech-main flex items-center justify-center font-bold text-lg overflow-hidden p-1">
+                                    <img src="/logos/pinoytech.png" alt="PinoyTech Solutions logo" class="w-full h-full object-contain">
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-brand-navy">PinoyTech Solutions</h3>
@@ -1843,7 +1843,12 @@
             }
             if ($('current-org-name')) $('current-org-name').textContent = info.name;
             if ($('current-org-sub')) $('current-org-sub').textContent = info.sub;
-            if ($('current-org-badge')) $('current-org-badge').className = `w-3 h-3 rounded-full shrink-0 ${info.dot}`;
+            if ($('current-org-badge')) {
+                const badgeEl = $('current-org-badge');
+                const logoHtml = f.orgs.length === 1 ? orgLogoImg(f.orgs[0], 'w-5 h-5') : '';
+                badgeEl.className = 'w-5 h-5 flex items-center justify-center shrink-0';
+                badgeEl.innerHTML = logoHtml || `<span class="w-3 h-3 rounded-full ${info.dot}"></span>`;
+            }
             if ($('header-scope-badge')) {
                 $('header-scope-badge').textContent = info.badge;
                 $('header-scope-badge').className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${info.color}`;
@@ -3926,7 +3931,7 @@
                 .filter(o => !query || (o.name + ' ' + o.desc).toLowerCase().includes(query));
             $('org-list-container').innerHTML = orgs.length ? orgs.map(org => `
                 <div onclick="switchOrganizationScope('${esc(org.id)}')" class="p-2 hover:bg-slate-800 rounded-lg cursor-pointer flex items-center gap-2 text-xs ${(!state.filters.orgs.length && org.id === 'all') || (state.filters.orgs.length === 1 && state.filters.orgs[0] === org.id) ? 'bg-slate-800' : ''}">
-                    <span class="w-3 h-3 rounded-full ${org.dot}"></span>
+                    ${org.id !== 'all' && ORG_LOGOS[org.id] ? orgLogoImg(org.id, 'w-5 h-5') : `<span class="w-3 h-3 rounded-full ${org.dot} shrink-0"></span>`}
                     <div>
                         <div class="font-bold text-white">${esc(org.name)}</div>
                         <div class="text-[10px] text-slate-400">${esc(org.desc)}</div>
@@ -4185,7 +4190,7 @@
                 return `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5 font-bold text-brand-navy">${esc(s.name)}</td>
-                    <td class="p-3.5"><span class="px-2 py-0.5 ${m.badge} text-[10px] font-bold rounded">${esc(m.name)}</span></td>
+                    <td class="p-3.5"><span class="inline-flex items-center gap-1.5 px-2 py-0.5 ${m.badge} text-[10px] font-bold rounded">${orgLogoImg(s.org, 'w-4 h-4')}${esc(m.name)}</span></td>
                     <td class="p-3.5 text-slate-700">${esc(s.contact)}</td>
                     <td class="p-3.5 text-slate-500">${esc(s.category)}</td>
                     <td class="p-3.5">${pill(s.status)}</td>
@@ -4199,7 +4204,7 @@
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5 font-bold text-brand-navy">${esc(c.name)}</td>
                     <td class="p-3.5"><span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded">${esc(c.type)}</span></td>
-                    <td class="p-3.5 text-slate-600">${esc(getOrgMeta(c.org).name)}</td>
+                    <td class="p-3.5 text-slate-600"><span class="inline-flex items-center gap-1.5">${orgLogoImg(c.org, 'w-4 h-4')}<span>${esc(getOrgMeta(c.org).name)}</span></span></td>
                     <td class="p-3.5 font-bold text-brand-navy">${peso(c.ltv)}</td>
                     <td class="p-3.5 text-slate-700">${c.orders} Orders</td>
                     <td class="p-3.5 text-slate-400">${esc(c.last)}</td>
@@ -4829,7 +4834,7 @@
                             <button type="button" onclick="toggleOrgStaffRow('${esc(slug)}')" aria-expanded="${isExpanded}" aria-label="Toggle staff list for ${esc(r.organization_name)}" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center text-slate-500">
                                 <i class="fa-solid fa-chevron-${isExpanded ? 'down' : 'right'} text-[10px]"></i>
                             </button>
-                            <span class="w-2.5 h-2.5 rounded-full ${m.dot} shrink-0"></span>
+                            ${ORG_LOGOS[uiKey] ? orgLogoImg(uiKey, 'w-5 h-5') : `<span class="w-2.5 h-2.5 rounded-full ${m.dot} shrink-0"></span>`}
                             <span>${esc(r.organization_name)}</span>
                         </div>
                     </td>
@@ -4922,7 +4927,7 @@
                     <div>
                         <div class="flex justify-between items-center gap-2 mb-2">
                             <span class="font-bold text-xs text-brand-navy flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span>
+                                ${ORG_LOGOS[uiKey] ? orgLogoImg(uiKey, 'w-5 h-5') : `<span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span>`}
                                 <span>${esc(row.source_name)}</span>
                             </span>
                             <span class="px-2 py-0.5 ${badgeCls} text-[10px] font-bold rounded-full">${esc(health)}</span>
@@ -4941,7 +4946,7 @@
             histBody.innerHTML = hist.length ? hist.map(h => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3 text-slate-400 whitespace-nowrap" title="${esc(fmtDateTime(h.created_at))}">${esc(formatRelativeTime(h.created_at))}</td>
-                    <td class="p-3 font-semibold text-brand-navy">${esc(h.source_name)}</td>
+                    <td class="p-3 font-semibold text-brand-navy"><span class="inline-flex items-center gap-1.5">${orgLogoImg(orgKey(h.source_name || h.org_slug), 'w-4 h-4')}<span>${esc(h.source_name)}</span></span></td>
                     <td class="p-3 font-mono text-[11px] text-slate-600">${esc(h.source_function)}</td>
                     <td class="p-3 text-slate-600">${esc(h.event_type)}</td>
                     <td class="p-3 font-semibold text-brand-navy">${Number(h.record_count || 0).toLocaleString()}</td>
