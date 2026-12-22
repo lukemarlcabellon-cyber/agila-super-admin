@@ -4609,7 +4609,8 @@
             state.orgList.forEach(k => {
                 const entry = ov.byOrg[k];
                 const cur = entry ? entry.current : { revenue: 0, orders: 0, avgOrderValue: 0, totalSkus: 0, stockHealthPct: 0 };
-                const dRev = entry && entry.deltaPct ? entry.deltaPct.revenue : null;
+                const dRevObj = entry && entry.deltas ? entry.deltas.revenue : null;
+                const dRev = dRevObj && dRevObj.pct !== null && dRevObj.pct !== undefined ? dRevObj.pct : null;
                 setText('bi-sales-' + k, peso(cur.revenue));
                 setText('bi-orders-' + k, cur.orders.toLocaleString());
                 setText('bi-aov-' + k, cur.orders ? peso(cur.avgOrderValue) : '—');
@@ -5647,7 +5648,8 @@
             const bullets = [];
             const topOrg = [...activeOrgs].sort((a, b) => (overview.byOrg[b]?.current.revenue || 0) - (overview.byOrg[a]?.current.revenue || 0))[0];
             if (topOrg) {
-                const d = overview.byOrg[topOrg].deltaPct.revenue;
+                const dObj = overview.byOrg[topOrg]?.deltas?.revenue;
+                const d = dObj && dObj.pct !== null && dObj.pct !== undefined ? dObj.pct : null;
                 const dTxt = d === null ? '' : ` (${d >= 0 ? '+' : ''}${d.toFixed(1)}% vs prior period)`;
                 bullets.push(`<li class="flex items-start gap-2"><i class="fa-solid fa-trophy text-amber-500 mt-0.5"></i><span><strong>${esc(getOrgMeta(topOrg).name)}</strong> leads ${esc(bounds.label)} with <b>${peso(overview.byOrg[topOrg].current.revenue)}</b>${esc(dTxt)}.</span></li>`);
             }
