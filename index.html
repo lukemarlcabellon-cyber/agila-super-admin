@@ -51,15 +51,19 @@
         :focus-visible { outline: 2px solid #C59B27; outline-offset: 2px; }
         .is-super .ops-write { display: none !important; }
         body:not(.is-super) .super-only { display: none !important; }
+        @media (max-width: 1023px) {
+            .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+            .overflow-x-auto > table { min-width: 640px; }
+        }
     </style>
 </head>
-<body class="is-super h-screen overflow-hidden flex flex-col bg-brand-warmBg text-brand-navy">
+<body class="is-super min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-brand-warmBg text-brand-navy">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-5 right-5 z-[70] flex flex-col gap-3 pointer-events-none"></div>
 
     <!-- MAIN APP CONTAINER -->
-    <div id="app" class="h-full w-full flex overflow-hidden">
+    <div id="app" class="flex-1 min-h-0 w-full flex lg:overflow-hidden">
         
         <!-- ========================================== -->
         <!-- SCREEN 0: AUTHENTICATION (LOGIN / FORGOT / RECOVERY) -->
@@ -204,7 +208,7 @@
         </div>
 
         <!-- AUTHENTICATED APP SHELL (HIDDEN UNTIL AUTHENTICATED) -->
-        <div id="app-shell" class="hidden h-full w-full flex overflow-hidden">
+        <div id="app-shell" class="hidden flex-1 min-h-0 w-full flex lg:overflow-hidden">
         <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
         <!-- ========================================== -->
@@ -309,10 +313,10 @@
         <!-- ========================================== -->
         <!-- RIGHT CONTENT AREA & TOP BAR -->
         <!-- ========================================== -->
-        <main class="flex-1 flex flex-col h-full min-w-0 bg-brand-warmBg overflow-hidden relative">
+        <main class="flex-1 flex flex-col min-h-0 min-w-0 bg-brand-warmBg lg:overflow-hidden relative">
             
             <!-- TOP BAR HEADER -->
-            <header class="h-14 sm:h-16 border-b border-slate-200 glass-header px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20">
+            <header class="sticky top-0 lg:static h-14 sm:h-16 border-b border-slate-200 glass-header px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20">
                 <!-- Left Header: Mobile Drawer Trigger, Breadcrumbs & Scope Indicator -->
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <button type="button" onclick="openMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-brand-navy hover:bg-slate-100 rounded-lg transition shrink-0">
@@ -323,13 +327,16 @@
                         <i class="hidden sm:inline fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
                         <span id="breadcrumb-active" class="text-brand-navy font-bold truncate">Group Overview</span>
                     </div>
-                    <span id="header-scope-badge" class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
+                    <span id="header-scope-badge" class="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 shrink-0 whitespace-nowrap">
                         Scope: All Organizations
                     </span>
                 </div>
 
                 <!-- Right Header Tools -->
                 <div class="flex items-center gap-1.5 sm:gap-4 shrink-0">
+                    <button type="button" onclick="openCommandPalette()" aria-label="Quick search" class="md:hidden p-2 text-slate-500 hover:text-brand-navy hover:bg-slate-100 rounded-lg transition">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
                     <!-- Global Search -->
                     <div class="relative hidden md:block w-64">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
@@ -382,7 +389,7 @@
             </header>
 
             <!-- CONTENT DISPLAY CONTAINER -->
-            <div class="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar" id="content-viewport">
+            <div class="flex-1 min-h-0 lg:overflow-y-auto p-3 sm:p-6 pb-16 lg:pb-6 custom-scrollbar" id="content-viewport">
                 <div id="ops-readonly-banner" class="hidden mb-4 sm:mb-6 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2"><i class="fa-solid fa-eye"></i><span><b>Monitoring view.</b> Products, stock and orders are managed by each organization's admin. Use the scope switcher to drill into one organization.</span></div>
                 
                 <!-- ========================================== -->
@@ -1009,6 +1016,7 @@
                     <div id="partner-section-suppliers" class="space-y-4">
                         <p class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-4 py-2.5"><b class="text-emerald-700">Active</b> = we are ordering from this supplier normally. <b class="text-amber-700">On Hold</b> = paused, no new orders until the issue is resolved.</p>
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
@@ -1025,12 +1033,14 @@
                                     <!-- Javascript Populated -->
                                 </tbody>
                             </table>
+                            </div>
                         </div>
                     </div>
 
                     <!-- CUSTOMERS SECTION -->
                     <div id="partner-section-customers" class="hidden space-y-4">
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
@@ -1047,6 +1057,7 @@
                                     <!-- Javascript Populated -->
                                 </tbody>
                             </table>
+                            </div>
                         </div>
                     </div>
 
@@ -3678,6 +3689,8 @@
         // Navigation Engine
         function navigateTo(viewId) {
             state.activeView = viewId;
+            window.scrollTo(0, 0);
+            if ($('content-viewport')) $('content-viewport').scrollTop = 0;
             document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById(`view-${viewId}`);
             if (target) target.classList.remove('hidden');
