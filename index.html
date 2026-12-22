@@ -3480,11 +3480,24 @@
             const orgKeyByName = {};
             state.orgList.forEach(k => { orgKeyByName[getOrgMeta(k).name] = k; });
 
-            // Cover header band
+            // Cover header band + Agila Corp. vector emblem
             doc.setFillColor(...B.navy); doc.rect(0, 0, W, 92, 'F');
             doc.setFillColor(...B.gold); doc.rect(0, 92, W, 4, 'F');
-            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text('AGILA CORP.', M, 44);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(217, 150, 20); doc.text('GROUP SUPER ADMIN  |  CONFIDENTIAL', M, 60);
+            const drawAgilaMark = (ox, oy, size) => {
+                const sc = size / 48, px = x => ox + x * sc, py = y => oy + y * sc;
+                doc.setFillColor(...B.gold); doc.roundedRect(ox, oy, size, size, 7 * sc, 7 * sc, 'F');
+                doc.setFillColor(26, 35, 50);
+                doc.triangle(px(22), py(7), px(5), py(42), px(15), py(42), 'F');
+                doc.triangle(px(22), py(7), px(15), py(42), px(22), py(27), 'F');
+                doc.triangle(px(26), py(7), px(43), py(42), px(33), py(42), 'F');
+                doc.triangle(px(26), py(7), px(33), py(42), px(26), py(27), 'F');
+                doc.setFillColor(255, 255, 255);
+                doc.triangle(px(24), py(31), px(28), py(36), px(20), py(36), 'F');
+                doc.triangle(px(24), py(41), px(28), py(36), px(20), py(36), 'F');
+            };
+            drawAgilaMark(M, 26, 38);
+            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text('AGILA CORP.', M + 48, 44);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(217, 150, 20); doc.text('GROUP SUPER ADMIN  |  CONFIDENTIAL', M + 48, 60);
             doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(ds.docTitle, W - M, 40, { align: 'right' });
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Ref ${ds.refId}`, W - M, 56, { align: 'right' });
             // org logos in header
@@ -3549,7 +3562,7 @@
             const pages = doc.internal.getNumberOfPages();
             for (let p = 1; p <= pages; p++) {
                 doc.setPage(p);
-                if (p > 1) { doc.setFillColor(...B.navy); doc.rect(0, 0, W, 26, 'F'); doc.setFillColor(...B.gold); doc.rect(0, 26, W, 2, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('AGILA CORP.', M, 17); doc.setFont('helvetica', 'normal'); doc.text(ds.docTitle, W - M, 17, { align: 'right' }); }
+                if (p > 1) { doc.setFillColor(...B.navy); doc.rect(0, 0, W, 26, 'F'); doc.setFillColor(...B.gold); doc.rect(0, 26, W, 2, 'F'); drawAgilaMark(M, 6, 14); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('AGILA CORP.', M + 20, 16); doc.setFont('helvetica', 'normal'); doc.text(ds.docTitle, W - M, 16, { align: 'right' }); }
                 doc.setDrawColor(226, 232, 240); doc.line(M, H - 28, W - M, H - 28);
                 doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...B.slate);
                 doc.text(`Agila Corp. - Confidential. For internal use by authorized administrators only.  |  ${ds.refId}`, M, H - 16);
