@@ -213,15 +213,15 @@
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 -translate-x-full lg:static lg:translate-x-0 w-64 bg-brand-navy text-white flex flex-col justify-between transition-all duration-300 shrink-0">
             <div>
                 <!-- Company Header -->
-                <div id="sidebar-header" class="p-4 border-b border-slate-700/50 flex items-center justify-between">
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-9 h-9 min-w-[36px] bg-brand-amber rounded-xl flex items-center justify-center shadow-md"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="w-6 h-6"><path d="M22 7 5 42h10l7-15Z" fill="#1A2332"/><path d="M26 7l17 35H33l-7-15Z" fill="#1A2332"/><path d="M24 31l4 5-4 5-4-5Z" fill="#fff"/></svg></div>
-                        <div class="sidebar-text truncate">
-                            <h2 class="font-bold text-sm leading-tight text-white truncate">Agila</h2>
-                            <p class="text-[10px] text-amber-400 font-medium tracking-wider uppercase truncate">Corp.</p>
+                <div id="sidebar-header" class="px-4 py-3.5 border-b border-slate-700/50 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 shrink-0 bg-brand-amber rounded-xl flex items-center justify-center shadow-md"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="w-6 h-6"><path d="M22 7 5 42h10l7-15Z" fill="#1A2332"/><path d="M26 7l17 35H33l-7-15Z" fill="#1A2332"/><path d="M24 31l4 5-4 5-4-5Z" fill="#fff"/></svg></div>
+                        <div class="sidebar-text min-w-0 flex flex-col justify-center leading-none">
+                            <h2 class="font-bold text-sm text-white tracking-tight truncate">Agila</h2>
+                            <p class="text-[10px] text-amber-400 font-semibold tracking-widest uppercase mt-1 truncate">Corp.</p>
                         </div>
                     </div>
-                    <button onclick="toggleSidebarCollapse()" aria-label="Collapse sidebar" class="text-slate-400 hover:text-white p-1 rounded transition text-xs">
+                    <button onclick="toggleSidebarCollapse()" aria-label="Collapse sidebar" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800/70 transition text-xs shrink-0">
                         <i class="fa-solid fa-angles-left" id="collapse-icon"></i>
                     </button>
                 </div>
@@ -4994,7 +4994,7 @@
             const mark = v => v ? '<i class="fa-solid fa-check text-emerald-600"></i>' : '<i class="fa-solid fa-minus text-slate-300"></i>';
             openOverlay({
                 title: 'Permission Hierarchy Specs', subtitle: 'Access granted to each role.', variant: 'drawer', size: 'max-w-lg',
-                body: `<table class="w-full text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold text-[10px] uppercase"><th class="p-2.5 text-left">Permission</th><th class="p-2.5">Owner</th><th class="p-2.5">Org Admin</th><th class="p-2.5">Staff</th></tr></thead>
+                body: `<table class="w-full text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold text-[10px] uppercase"><th class="p-2.5 text-left">Permission</th><th class="p-2.5">Group Owner</th><th class="p-2.5">Org Admin</th><th class="p-2.5">Staff</th></tr></thead>
                     <tbody class="divide-y divide-slate-100">${perms.map(p => `<tr><td class="p-2.5 text-slate-700">${p[0]}</td><td class="p-2.5 text-center">${mark(p[1])}</td><td class="p-2.5 text-center">${mark(p[2])}</td><td class="p-2.5 text-center">${mark(p[3])}</td></tr>`).join('')}</tbody></table>`
             });
         }
@@ -5080,8 +5080,20 @@
                 return cnt > 0;
             }).length;
             if (summaryEl) {
-                summaryEl.textContent = `${orgsWithStaff} of ${rows.length} org${rows.length === 1 ? '' : 's'} have staff accounts (excluding appointed owner)`;
+                summaryEl.textContent = `${orgsWithStaff} of ${rows.length} org${rows.length === 1 ? '' : 's'} have staff accounts (excluding appointed org admin)`;
             }
+
+            const fmtName = s => String(s || '').trim().replace(/\b\w/g, c => c.toUpperCase());
+            const adminRoleLabel = role => {
+                const r = String(role || '').toLowerCase();
+                if (!r || r === 'owner' || r === 'admin') return 'ORG ADMIN';
+                return r.toUpperCase();
+            };
+            const staffRoleLabel = role => {
+                const r = String(role || '').toLowerCase();
+                if (!r || r === 'admin' || r === 'owner' || r === 'staff') return 'STAFF';
+                return r.toUpperCase();
+            };
 
             const html = [];
             rows.forEach(r => {
@@ -5102,7 +5114,7 @@
                                 ? 'bg-amber-50 text-amber-800 border-amber-200'
                                 : 'bg-red-50 text-red-700 border-red-200';
                         const tip = r.owner_change_error || (r.owner_change_target_email ? `Target: ${r.owner_change_target_email}` : '');
-                        return `<span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded border ${cls}" title="${esc(tip)}">Owner change: ${esc(r.owner_change_status)}</span>`;
+                        return `<span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded border ${cls}" title="${esc(tip)}">Admin change: ${esc(r.owner_change_status)}</span>`;
                     })()
                     : '';
 
@@ -5124,7 +5136,7 @@
                         </div>
                     </td>
                     <td class="p-3">
-                        <div class="font-semibold text-slate-800">${esc(r.assigned_admin_name || 'Unassigned')} ${r.assigned_admin_role ? `<span class="ml-1 text-[10px] uppercase font-bold text-slate-400">${esc(r.assigned_admin_role)}</span>` : ''}</div>
+                        <div class="font-semibold text-slate-800">${esc(fmtName(r.assigned_admin_name) || 'Unassigned')} ${r.assigned_admin_role ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] uppercase font-bold text-slate-600">${esc(adminRoleLabel(r.assigned_admin_role))}</span>` : ''}</div>
                         ${ownerChangeBadge}
                         ${r.owner_change_status === 'failed' && r.owner_change_error ? `<div class="text-[10px] text-red-600 mt-0.5 truncate max-w-[210px]" title="${esc(r.owner_change_error)}">${esc(r.owner_change_error)}</div>` : ''}
                     </td>
@@ -5161,9 +5173,9 @@
                                     <thead><tr class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200"><th class="p-2.5">Name</th><th class="p-2.5">Email</th><th class="p-2.5">Role</th><th class="p-2.5">Status</th><th class="p-2.5">Last Sign-In</th><th class="p-2.5 text-right">Actions</th></tr></thead>
                                     <tbody class="divide-y divide-slate-100">
                                         ${staffList.map(st => `<tr>
-                                            <td class="p-2.5 font-semibold text-brand-navy">${esc(st.name)}</td>
+                                            <td class="p-2.5 font-semibold text-brand-navy">${esc(fmtName(st.name))}</td>
                                             <td class="p-2.5 text-slate-600">${esc(st.email || '—')}</td>
-                                            <td class="p-2.5 uppercase font-bold text-[10px] text-slate-500">${esc(st.role)}</td>
+                                            <td class="p-2.5 uppercase font-bold text-[10px] text-slate-500"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc(staffRoleLabel(st.role))}</span></td>
                                             <td class="p-2.5"><span class="px-2 py-0.5 ${USER_STATUS_BADGE[st.status] || 'bg-slate-100 text-slate-700'} font-bold text-[10px] rounded-full">${esc(st.status)}</span></td>
                                             <td class="p-2.5 text-slate-500">${esc(st.last_sign_in_at ? fmtDateTime(st.last_sign_in_at) : 'Never signed in')}</td>
                                             <td class="p-2.5 text-right">
