@@ -291,7 +291,7 @@ begin
       ) at time zone 'Asia/Manila' as placed_at,
       -- ~6.5% cancelled (payment pending -> cancelled); ~93.5% delivered (paid -> completed)
       case when abs(e.h_stat) % 100 < 7 then 'cancelled' else 'delivered' end as status,
-      case when abs(e.h_stat / 100) % 5 = 0 then 'direct' else 'online' end as channel,
+      'direct'::text as channel,
       case when abs(e.h_stat) % 100 < 7 then 'cod'
            when abs(e.h_stat / 10) % 3 = 0 then 'cod' else 'gcash' end as pay_method,
       1 + (abs(e.h_item) % v_var_cnt) as vidx,

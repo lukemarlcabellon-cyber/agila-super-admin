@@ -224,7 +224,7 @@ begin
         + ((abs(e.h_time / 13) % 60) || ' minutes')::interval
       ) at time zone 'Asia/Manila' as placed_at,
       case when abs(e.h_stat) % 100 < 7 then 'cancelled' else 'delivered' end as status,
-      case when abs(e.h_stat / 100) % 4 = 0 then 'pop-up' else 'direct' end as channel,
+      'direct'::text as channel,
       case when abs(e.h_stat) % 100 < 7 then 'cod'
            else (array['gcash', 'maya', 'card', 'cod'])[1 + (abs(e.h_stat / 10) % 4)] end as pay_method,
       1 + (abs(e.h_item) % v_var_cnt) as vidx1,
@@ -281,7 +281,7 @@ begin
     (substr(md5('seed-4y|sinag|oi1|' || rn), 1, 8) || '-' || substr(md5('seed-4y|sinag|oi1|' || rn), 9, 4) || '-4' || substr(md5('seed-4y|sinag|oi1|' || rn), 14, 3) || '-8' || substr(md5('seed-4y|sinag|oi1|' || rn), 18, 3) || '-' || substr(md5('seed-4y|sinag|oi1|' || rn), 21, 12))::uuid,
     c_org, order_id, v1_id, v1_prod, v1_lbl, 1, v1_price
   from _sin_gen_orders
-  on conflict (order_id, product_variant_id) do nothing;
+  on conflict do nothing;
 
   insert into public.order_items
     (id, organization_id, order_id, product_variant_id, product_name, variant_label, quantity, unit_price)
@@ -290,7 +290,7 @@ begin
     c_org, order_id, v2_id, v2_prod, v2_lbl, 1, v2_price
   from _sin_gen_orders
   where v2_id is not null
-  on conflict (order_id, product_variant_id) do nothing;
+  on conflict do nothing;
 
   insert into public.payments (id, organization_id, order_id, payment_method, status, amount, created_at)
   select

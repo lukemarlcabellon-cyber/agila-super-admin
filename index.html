@@ -15,6 +15,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     
     <style>
@@ -401,7 +404,7 @@
                         <!-- Quick Action Bar -->
                         <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                             <button type="button" onclick="loadLiveData(true)" id="overview-refresh-btn" class="px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition shadow-sm"><i class="fa-solid fa-arrows-rotate text-slate-500"></i> <span>Refresh</span></button>
-                            <button type="button" onclick="exportOverviewCSV()" class="px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition shadow-sm"><i class="fa-solid fa-file-csv text-emerald-600"></i> <span>Export CSV</span></button>
+                            <button type="button" onclick="openExportMenu('overview')" class="px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition shadow-sm"><i class="fa-solid fa-file-export text-emerald-600"></i> <span>Export</span></button>
                             <button type="button" onclick="navigateTo('users')" class="super-only px-2.5 sm:px-3 py-2 bg-brand-navy hover:bg-slate-800 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-user-shield text-amber-400"></i> <span>Manage Admins</span></button>
                             <button type="button" onclick="navigateTo('comparison')" class="super-only px-2.5 sm:px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition shadow-sm"><i class="fa-solid fa-code-compare text-slate-500"></i> <span>Compare Orgs</span></button>
                             <button type="button" onclick="navigateTo('audit')" class="super-only col-span-2 sm:col-span-1 px-2.5 sm:px-3 py-2 bg-brand-amberLight hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition"><i class="fa-solid fa-clipboard-list text-amber-700"></i> <span>Audit Log</span></button>
@@ -722,10 +725,23 @@
                                 <option value="instock">In Stock</option>
                                 <option value="lowstock">Low Stock Alert</option>
                             </select>
+
+                            <select id="prod-sort" aria-label="Sort products" onchange="filterProductsTable()" class="bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-amber">
+                                <option value="default">Sort: Default</option>
+                                <option value="newest">Newest to oldest</option>
+                                <option value="oldest">Oldest to newest</option>
+                                <option value="price-desc">Price: expensive to cheaper</option>
+                                <option value="price-asc">Price: cheaper to expensive</option>
+                                <option value="name-asc">Name: A to Z</option>
+                                <option value="name-desc">Name: Z to A</option>
+                                <option value="stock-asc">Stock: lowest first</option>
+                                <option value="stock-desc">Stock: highest first</option>
+                            </select>
                         </div>
 
-                        <div class="text-xs text-slate-500 font-semibold" id="product-count-label">
-                            Showing 6 Products
+                        <div class="flex items-center gap-3">
+                            <div class="text-xs text-slate-500 font-semibold" id="product-count-label">Showing 0 Products</div>
+                            <button type="button" onclick="openExportMenu('products')" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-export text-emerald-600"></i> Export</button>
                         </div>
                     </div>
 
@@ -1506,6 +1522,15 @@
 
         const formatSlugName = s => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
+        // Org logos: drop image files in /logos and they appear automatically (falls back to the colored dot).
+        const ORG_LOGOS = { kape: 'logos/kape.svg', pinoytech: 'logos/pinoytech.svg', likha: 'logos/sinag.svg' };
+        function orgLogoHtml(key, m) {
+            const src = ORG_LOGOS[key];
+            const dot = `<span class="w-3 h-3 rounded-full ${m.dot}"></span>`;
+            if (!src) return dot;
+            return `<img src="${src}" alt="${esc(m.name)} logo" class="w-full h-full object-contain p-1" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'w-3 h-3 rounded-full ${m.dot}'}))">`;
+        }
+
         function getOrgMeta(key) {
             if (!key) return { id: '', name: 'Unknown', tag: 'ORG', badge: 'bg-slate-100 text-slate-700', border: 'border-slate-200', dot: 'bg-slate-500', color: '#64748B' };
             if (state.orgs[key]) return state.orgs[key];
@@ -1996,7 +2021,8 @@
                         stock: Number(p.stock_quantity || 0),
                         threshold: Number(p.low_stock_threshold || 0),
                         status: p.is_active ? 'Published' : 'Archived',
-                        updated: '—',
+                        updated: (p.updated_at || p.created_at) ? new Date(p.updated_at || p.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+                        createdAt: p.created_at || p.updated_at || null,
                     };
                 });
 
@@ -2675,8 +2701,8 @@
                     <div class="bg-white rounded-2xl border-2 ${m.border} p-5 shadow-sm hover:shadow-md transition relative overflow-hidden ${isDimmed ? 'opacity-45' : ''}">
                         <div class="flex justify-between items-start gap-2 mb-3">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl ${m.badge} border ${m.border} flex items-center justify-center shrink-0">
-                                    <span class="w-3 h-3 rounded-full ${m.dot}"></span>
+                                <div class="w-10 h-10 rounded-xl ${m.badge} border ${m.border} flex items-center justify-center shrink-0 overflow-hidden">
+                                    ${orgLogoHtml(k, m)}
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="font-bold text-brand-navy text-sm truncate">${esc(m.name)}</h3>
@@ -3065,6 +3091,98 @@
                         <button type="button" onclick="openAttentionItem('${esc(it.kind)}','${esc(it.targetId)}')" class="px-2.5 py-1.5 bg-brand-navy text-white text-[10px] font-bold rounded-lg hover:bg-slate-800 shrink-0">${esc(it.actionLabel)}</button>
                     </div>`).join('')}</div>` : '<p class="text-xs text-slate-500 text-center py-8">No items currently require attention.</p>',
             });
+        }
+
+        // ---------- Export (CSV / Excel / PDF) ----------
+        function buildExportDataset(kind) {
+            if (kind === 'products') {
+                const rows = getFilteredProducts();
+                return {
+                    title: 'Agila Corp - Products',
+                    file: `agila-products-${toIsoYmd(new Date())}`,
+                    tables: [{
+                        name: 'Products',
+                        headers: ['Product', 'Organization', 'Category', 'SKU', 'Unit Price (PHP)', 'Stock', 'Low Stock Threshold', 'Status', 'Last Updated'],
+                        rows: rows.map(p => [p.name, getOrgMeta(p.org).name, p.category, p.sku, p.price, p.stock, p.threshold, p.status, p.updated]),
+                    }],
+                };
+            }
+            if (state.loadStatus !== 'ready') return null;
+            const overview = computeOverview(state.filters, state);
+            const ts = computeTimeseries(state.filters, state.filters.metric, state.filters.granularity, state);
+            const row = (name, c) => [
+                name, +c.revenue.toFixed(2), c.orders, +c.avgOrderValue.toFixed(2), c.unitsSold,
+                c.newCustomers !== null ? c.newCustomers : 'N/A', c.lowStockSkus, c.totalSkus,
+                c.stockHealthPct !== null ? c.stockHealthPct.toFixed(1) + '%' : 'N/A',
+                c.suppliersActive, c.suppliersOnHold, c.topProduct ? c.topProduct.byRevenue.name : 'N/A',
+            ];
+            return {
+                title: `Agila Corp - Overview (${overview.period.label})`,
+                file: `agila-overview-${state.filters.period}-${toIsoYmd(new Date())}`,
+                tables: [
+                    {
+                        name: 'Summary',
+                        headers: ['Scope', 'Revenue (PHP)', 'Orders', 'Avg Order Value (PHP)', 'Units Sold', 'New Customers', 'Low Stock SKUs', 'Total SKUs', 'Stock Health', 'Active Suppliers', 'Suppliers On Hold', 'Top Product'],
+                        rows: [row('Consolidated (Filtered)', overview.consolidated.current), ...overview.activeOrgs.map(k => row(getOrgMeta(k).name, overview.byOrg[k].current))],
+                    },
+                    {
+                        name: 'Trend',
+                        headers: [`${METRIC_META[ts.metric].label} (${ts.granularity})`, ...ts.activeOrgs.map(k => getOrgMeta(k).name), 'Consolidated Total'],
+                        rows: ts.labels.map((lbl, i) => [lbl, ...ts.activeOrgs.map(k => ts.seriesByOrg[k][i]), ts.totalSeries[i]]),
+                    },
+                ],
+            };
+        }
+
+        function openExportMenu(kind) {
+            const ds = buildExportDataset(kind);
+            if (!ds) return showToast('Load data first before exporting.', 'warning');
+            state.pendingExport = ds;
+            const btn = (fmt, icon, color, label, hint) => `<button type="button" onclick="runExport('${fmt}')" class="w-full flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:bg-slate-50 text-left"><i class="fa-solid ${icon} ${color} text-lg w-6 text-center"></i><span><span class="block text-xs font-bold text-brand-navy">${label}</span><span class="block text-[11px] text-slate-500">${hint}</span></span></button>`;
+            openOverlay({
+                title: 'Export report',
+                subtitle: esc(ds.title),
+                size: 'max-w-sm',
+                body: `<div class="space-y-2">${btn('xlsx', 'fa-file-excel', 'text-emerald-600', 'Excel (.xlsx)', 'One sheet per table')}${btn('pdf', 'fa-file-pdf', 'text-red-600', 'PDF (.pdf)', 'Print-ready report')}${btn('csv', 'fa-file-csv', 'text-slate-500', 'CSV (.csv)', 'Plain text, opens anywhere')}</div>`,
+            });
+        }
+
+        function runExport(fmt) {
+            const ds = state.pendingExport;
+            if (!ds) return;
+            const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            if (fmt === 'csv') {
+                const lines = [];
+                ds.tables.forEach(t => { lines.push(csvCell(t.name)); lines.push(t.headers.map(csvCell).join(',')); t.rows.forEach(r => lines.push(r.map(csvCell).join(','))); lines.push(''); });
+                downloadFile(`${ds.file}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+            } else if (fmt === 'xlsx') {
+                if (!window.XLSX) return showToast('Excel library failed to load. Check your connection and refresh.', 'error');
+                const wb = XLSX.utils.book_new();
+                ds.tables.forEach(t => {
+                    const ws = XLSX.utils.aoa_to_sheet([t.headers, ...t.rows]);
+                    ws['!cols'] = t.headers.map((h, i) => ({ wch: Math.min(40, Math.max(String(h).length, ...t.rows.map(r => String(r[i] ?? '').length)) + 2) }));
+                    XLSX.utils.book_append_sheet(wb, ws, t.name.slice(0, 31));
+                });
+                XLSX.writeFile(wb, `${ds.file}.xlsx`);
+            } else if (fmt === 'pdf') {
+                if (!window.jspdf || !window.jspdf.jsPDF) return showToast('PDF library failed to load. Check your connection and refresh.', 'error');
+                const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+                let y = 40;
+                doc.setFontSize(14); doc.text(ds.title, 40, y);
+                doc.setFontSize(9); doc.text(`Generated ${todayLabel()}`, 40, y + 14);
+                y += 30;
+                ds.tables.forEach(t => {
+                    doc.setFontSize(11); doc.text(t.name, 40, y);
+                    doc.autoTable({
+                        startY: y + 6, head: [t.headers], body: t.rows.map(r => r.map(c => typeof c === 'number' ? c.toLocaleString('en-PH') : String(c ?? ''))),
+                        styles: { fontSize: 8 }, headStyles: { fillColor: [15, 23, 42] }, margin: { left: 40, right: 40 },
+                    });
+                    y = doc.lastAutoTable.finalY + 24;
+                });
+                doc.save(`${ds.file}.pdf`);
+            }
+            closeOverlay();
+            showToast(`Exported as ${fmt.toUpperCase()}`, 'success');
         }
 
         function exportOverviewCSV() {
@@ -3697,15 +3815,38 @@
             renderAudit();
         }
 
-        function renderProductsTable() {
+        function getFilteredProducts() {
             const q = $('product-search').value.trim().toLowerCase();
             const fo = $('prod-filter-org').value, fs = $('prod-filter-status').value, fk = $('prod-filter-stock').value;
+            const sortKey = $('prod-sort') ? $('prod-sort').value : 'default';
             const rows = state.products
                 .filter(inScope)
                 .filter(p => fo === 'all' || p.org === fo)
                 .filter(p => fs === 'all' || p.status === fs)
                 .filter(p => fk === 'all' || (fk === 'lowstock' ? p.stock <= p.threshold : p.stock > p.threshold))
                 .filter(p => !q || `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(q));
+            const ts = p => p.createdAt ? new Date(p.createdAt).getTime() : 0;
+            const sorters = {
+                'newest': (a, b) => ts(b) - ts(a),
+                'oldest': (a, b) => ts(a) - ts(b),
+                'price-desc': (a, b) => b.price - a.price,
+                'price-asc': (a, b) => a.price - b.price,
+                'name-asc': (a, b) => a.name.localeCompare(b.name),
+                'name-desc': (a, b) => b.name.localeCompare(a.name),
+                'stock-asc': (a, b) => a.stock - b.stock,
+                'stock-desc': (a, b) => b.stock - a.stock,
+            };
+            if (sorters[sortKey]) rows.sort(sorters[sortKey]);
+            return rows;
+        }
+
+        function renderProductsTable() {
+            const hasDates = state.products.some(p => p.createdAt);
+            document.querySelectorAll('#prod-sort option[value="newest"], #prod-sort option[value="oldest"]').forEach(o => {
+                o.disabled = !hasDates;
+                o.title = hasDates ? '' : 'The products view does not return a created date yet';
+            });
+            const rows = getFilteredProducts();
 
             $('product-count-label').textContent = `Showing ${rows.length} Product${rows.length === 1 ? '' : 's'}`;
             $('products-table-body').innerHTML = rows.length ? rows.map(p => `
