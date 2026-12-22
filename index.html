@@ -334,7 +334,8 @@
                     <!-- Global Search -->
                     <div class="relative hidden md:block w-64">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(event)" placeholder="Search SKU, order, product, entity..." autocomplete="off" class="w-full bg-slate-100 border border-slate-300 pl-9 pr-4 py-1.5 rounded-lg text-xs text-brand-navy placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-amber/50">
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(event)" placeholder="Search SKU, order, product... (Ctrl+K)" autocomplete="off" class="w-full bg-slate-100 border border-slate-300 pl-9 pr-14 py-1.5 rounded-lg text-xs text-brand-navy placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-amber/50">
+                        <button type="button" onclick="openCommandPalette()" title="Open Command Palette (Ctrl+K)" class="absolute right-2 top-1.5 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 bg-white border border-slate-300 rounded hover:bg-slate-50">Ctrl+K</button>
                         <div id="global-search-results" class="hidden absolute left-0 top-10 w-96 bg-white border border-slate-200 rounded-xl shadow-2xl z-40 py-1 max-h-96 overflow-y-auto custom-scrollbar"></div>
                     </div>
 
@@ -480,6 +481,9 @@
 
                     <!-- Executive KPI Cards (Dynamically Rendered) -->
                     <div id="overview-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+
+                    <!-- Executive Intelligence & Target Pace (Dynamically Rendered) -->
+                    <div id="overview-intelligence" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5"></div>
 
                     <!-- Organization Summary Cards (Rendered in a Loop from Loaded Data) -->
                     <div id="overview-org-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-5"></div>
@@ -768,6 +772,30 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ========================================== -->
@@ -841,6 +869,7 @@
                                         <th class="p-3.5">Organization</th>
                                         <th class="p-3.5">Primary Warehouse Location</th>
                                         <th class="p-3.5">Available Stock</th>
+                                        <th class="p-3.5">Est. Stock Left</th>
                                         <th class="p-3.5">Reorder Threshold</th>
                                         <th class="p-3.5">Stock Health Status</th>
                                         <th class="p-3.5 text-right">Actions</th>
@@ -850,6 +879,30 @@
                                     <!-- Javascript Populated Rows -->
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -905,6 +958,30 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ========================================== -->
@@ -921,6 +998,7 @@
                             <div class="flex bg-slate-100 p-1 rounded-lg text-xs font-bold">
                                 <button onclick="switchPartnerTab('suppliers')" id="tab-btn-suppliers" class="px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs">Suppliers Directory</button>
                                 <button onclick="switchPartnerTab('customers')" id="tab-btn-customers" class="px-4 py-1.5 text-slate-600 hover:text-brand-navy">Customer Directory</button>
+                                <button onclick="switchPartnerTab('vips')" id="tab-btn-vips" class="px-4 py-1.5 text-slate-600 hover:text-brand-navy flex items-center gap-1.5"><i class="fa-solid fa-crown text-amber-500"></i> Group VIPs</button>
                             </div>
                             <button type="button" onclick="openExportMenu('partners')" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition shadow-sm flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-export text-emerald-600"></i> Export
@@ -970,6 +1048,30 @@
                                     <!-- Javascript Populated -->
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1113,6 +1215,30 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ========================================== -->
@@ -1182,6 +1308,30 @@
                                 </thead>
                                 <tbody id="data-sync-history-body" class="divide-y divide-slate-100"></tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- GROUP VIPS (MULTI-ORG) SECTION -->
+                    <div id="partner-section-vips" class="hidden space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                            <span><i class="fa-solid fa-crown text-amber-600 mr-1.5"></i><strong>Cross-Org Customer Intelligence:</strong> Customers who ordered from <b>2 or more</b> Agila Corp organizations, ranked by combined Group Lifetime Value.</span>
+                            <span id="vip-count-badge" class="px-2.5 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-[11px]">0 Multi-Org VIPs</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                                            <th class="p-3.5">VIP Customer</th>
+                                            <th class="p-3.5">Organizations Purchased From</th>
+                                            <th class="p-3.5">Combined Group LTV</th>
+                                            <th class="p-3.5">Total Orders</th>
+                                            <th class="p-3.5">Last Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vips-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2937,6 +3087,7 @@
 
             renderFilterBar(overview);
             renderKpis(overview, attention);
+            renderOverviewIntelligence(overview, attention);
             renderOrgCards(overview);
             renderCharts(overview, ts);
             renderOverviewOrders(overview);
@@ -4195,9 +4346,18 @@
                 .filter(p => loc === 'all' || p.location === loc)
                 .filter(p => !q || `${p.sku} ${p.name}`.toLowerCase().includes(q));
             const banner = state.inventoryLowStockOnly
-                ? `<tr><td colspan="7" class="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2"><span><i class="fa-solid fa-filter mr-1"></i>Filtered to <b>Low Stock SKUs</b> (${rows.length}) from Overview.</span><button type="button" onclick="clearInventoryLowStockFilter()" class="px-2 py-0.5 bg-white border border-amber-300 rounded font-bold text-[11px] hover:bg-amber-100">Show all SKUs</button></td></tr>`
+                ? `<tr><td colspan="8" class="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2"><span><i class="fa-solid fa-filter mr-1"></i>Filtered to <b>Low Stock SKUs</b> (${rows.length}) from Overview.</span><button type="button" onclick="clearInventoryLowStockFilter()" class="px-2 py-0.5 bg-white border border-amber-300 rounded font-bold text-[11px] hover:bg-amber-100">Show all SKUs</button></td></tr>`
                 : '';
-            $('inventory-table-body').innerHTML = rows.length ? banner + rows.map(p => `
+            const velMap = computeProductVelocityMap();
+            $('inventory-table-body').innerHTML = rows.length ? banner + rows.map(p => {
+                const dailyVel = velMap.get(String(p.id)) || velMap.get(`${p.org}|${(p.name || '').toLowerCase()}`) || 0;
+                let daysHtml = '<span class="text-slate-400">No recent sales</span>';
+                if (dailyVel > 0) {
+                    const days = Math.max(0, Math.round(Number(p.stock || 0) / dailyVel));
+                    const cls = days <= 7 ? 'bg-red-100 text-red-700' : days <= 21 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700';
+                    daysHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">~${days > 90 ? '90+' : days}d left</span>`;
+                }
+                return `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5">
                         <div class="font-semibold text-brand-navy inline-flex items-center gap-2.5">${orgLogoImg(p.org, 'w-7 h-7')}<span>${esc(p.name)}</span></div>
@@ -4206,12 +4366,14 @@
                     <td class="p-3.5">${orgTag(p.org)}</td>
                     <td class="p-3.5 text-slate-600">${esc(LOCATIONS[p.location] || p.location)}</td>
                     <td class="p-3.5 font-bold text-brand-navy">${p.stock} units</td>
+                    <td class="p-3.5">${daysHtml}</td>
                     <td class="p-3.5 text-slate-500">${p.threshold} units</td>
                     <td class="p-3.5">${p.stock <= p.threshold ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">Low Stock Alert</span>' : '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Healthy</span>'}</td>
                     <td class="p-3.5 text-right">
                         <button onclick="openStockDrawer('${esc(p.id)}')" class="ops-write px-2 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] font-bold rounded">Adjust Stock</button>
                     </td>
-                </tr>`).join('') : banner + emptyRow(7, 'No inventory items match the current filters.');
+                </tr>`;
+            }).join('') : banner + emptyRow(8, 'No inventory items match the current filters.');
         }
         function filterInventoryTable() { renderInventoryTable(); }
 
@@ -5038,6 +5200,14 @@
             }
 
             const statusRows = state.orgSyncStatus || [];
+            if (!state.syncAlertsNotified) state.syncAlertsNotified = {};
+            statusRows.forEach(row => {
+                const h = computeSyncHealth(row.status, row.last_sync_at, row.last_error);
+                if (h !== 'Healthy' && !state.syncAlertsNotified[row.org_slug]) {
+                    state.syncAlertsNotified[row.org_slug] = h;
+                    addNotification(`${row.source_name} sync is ${h}`, row.last_error || `Last synced ${formatRelativeTime(row.last_sync_at)}`, h === 'Failed' ? 'warning' : 'info');
+                }
+            });
             cardsEl.innerHTML = statusRows.length ? statusRows.map(row => {
                 const slug = row.org_slug;
                 const uiKey = orgKey(slug) || slug;
@@ -5340,6 +5510,11 @@
         });
         const STATIC_OVERLAYS = ['modal-add-product', 'drawer-stock-movement', 'drawer-order-detail', 'modal-storefront-preview'];
         document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+                return;
+            }
             if (e.key !== 'Escape') return;
             if ($('overlay-generic')) return closeOverlay();
             STATIC_OVERLAYS.forEach(id => $(id).classList.add('hidden'));
@@ -5354,17 +5529,218 @@
 
         // Partner Tab Switcher
         function switchPartnerTab(tab) {
-            if (tab === 'suppliers') {
-                document.getElementById('partner-section-suppliers').classList.remove('hidden');
-                document.getElementById('partner-section-customers').classList.add('hidden');
-                document.getElementById('tab-btn-suppliers').className = 'px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs';
-                document.getElementById('tab-btn-customers').className = 'px-4 py-1.5 text-slate-600 hover:text-brand-navy';
-            } else {
-                document.getElementById('partner-section-suppliers').classList.add('hidden');
-                document.getElementById('partner-section-customers').classList.remove('hidden');
-                document.getElementById('tab-btn-customers').className = 'px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs';
-                document.getElementById('tab-btn-suppliers').className = 'px-4 py-1.5 text-slate-600 hover:text-brand-navy';
+            const tabs = ['suppliers', 'customers', 'vips'];
+            tabs.forEach(t => {
+                const sec = $('partner-section-' + t), btn = $('tab-btn-' + t);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+                if (btn) btn.className = t === tab
+                    ? 'px-4 py-1.5 bg-white text-brand-navy rounded shadow-xs flex items-center gap-1.5'
+                    : 'px-4 py-1.5 text-slate-600 hover:text-brand-navy flex items-center gap-1.5';
+            });
+            if (tab === 'vips') renderGroupVips();
+        }
+
+        // ---------- Executive Intelligence, Targets, Velocity, Cross-Org VIPs, Ctrl+K ----------
+        const DEFAULT_ORG_TARGETS = { kape: 500000, likha: 450000, pinoytech: 1200000 };
+        function getOrgTargets() {
+            try { return { ...DEFAULT_ORG_TARGETS, ...JSON.parse(localStorage.getItem('agila_org_targets') || '{}') }; }
+            catch (e) { return { ...DEFAULT_ORG_TARGETS }; }
+        }
+        function openTargetEditor() {
+            const targets = getOrgTargets();
+            const fields = state.orgList.map(k => {
+                const m = getOrgMeta(k);
+                return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${esc(m.name)} Target (PHP)</label><input type="number" min="0" step="1000" id="tgt-${esc(k)}" value="${Number(targets[k] || 0)}" class="${inputCls}"></div>`;
+            }).join('');
+            openOverlay({
+                title: 'Edit Period Revenue Targets',
+                subtitle: 'Targets are saved in your browser for pace tracking.',
+                size: 'max-w-md',
+                body: `<form onsubmit="saveOrgTargets(event)" class="space-y-3">${fields}<div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeOverlay()" class="${ghostBtn}">Cancel</button><button type="submit" class="${primaryBtn}">Save Targets</button></div></form>`,
+            });
+        }
+        function saveOrgTargets(e) {
+            e.preventDefault();
+            const next = getOrgTargets();
+            state.orgList.forEach(k => { const el = $('tgt-' + k); if (el) next[k] = Math.max(0, Number(el.value || 0)); });
+            localStorage.setItem('agila_org_targets', JSON.stringify(next));
+            closeOverlay();
+            renderOverview();
+            showToast('Revenue targets updated', 'success');
+        }
+
+        function computeProductVelocityMap() {
+            const map = new Map();
+            if (!state.orders.length || !state.orderItems.length) return map;
+            const latestMs = state.orders.reduce((mx, o) => Math.max(mx, o.placedAtMs || 0), 0) || Date.now();
+            const cutoff = latestMs - 30 * 86400000;
+            const activeIds = new Set(state.orders.filter(o => !isCancelled(o.rawStatus) && o.placedAtMs >= cutoff).map(o => o.id));
+            state.orderItems.forEach(it => {
+                if (!activeIds.has(it.orderId)) return;
+                const qty = Number(it.quantity || 0);
+                if (it.productId) map.set(String(it.productId), (map.get(String(it.productId)) || 0) + qty / 30);
+                if (it.productName) {
+                    const nk = `${it.org}|${it.productName.toLowerCase()}`;
+                    map.set(nk, (map.get(nk) || 0) + qty / 30);
+                }
+            });
+            return map;
+        }
+
+        function computeCrossOrgVips() {
+            const byKey = new Map();
+            state.customers.forEach(c => {
+                const emailKey = (c.email && c.email !== '—') ? c.email.trim().toLowerCase() : '';
+                const nameKey = (c.name || '').trim().toLowerCase();
+                const key = emailKey ? emailKey.split('@')[0] + '|' + nameKey : nameKey;
+                if (!key) return;
+                const cur = byKey.get(key) || { name: c.name, email: c.email, orgs: new Set(), ltv: 0, orders: 0, lastMs: 0, last: '—' };
+                cur.orgs.add(c.org);
+                cur.ltv += Number(c.ltv || 0);
+                cur.orders += Number(c.orders || 0);
+                const ms = c.lastMs || 0;
+                if (ms >= cur.lastMs) { cur.lastMs = ms; cur.last = c.last || cur.last; }
+                if ((!cur.email || cur.email === '—') && c.email && c.email !== '—') cur.email = c.email;
+                byKey.set(key, cur);
+            });
+            return [...byKey.values()]
+                .filter(v => v.orgs.size >= 2)
+                .map(v => ({ ...v, orgList: [...v.orgs] }))
+                .sort((a, b) => b.orgs.size - a.orgs.size || b.ltv - a.ltv);
+        }
+
+        function renderGroupVips() {
+            const vips = computeCrossOrgVips();
+            setText('vip-count-badge', `${vips.length} Multi-Org VIP${vips.length === 1 ? '' : 's'}`);
+            const tbody = $('vips-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = vips.length ? vips.map(v => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5">
+                        <div class="font-bold text-brand-navy">${esc(v.name)}</div>
+                        <div class="text-[10px] text-slate-400">${esc(v.email || '—')}</div>
+                    </td>
+                    <td class="p-3.5"><div class="flex flex-wrap gap-1.5">${v.orgList.map(k => orgTag(k)).join('')}</div></td>
+                    <td class="p-3.5 font-bold text-brand-navy">${peso(v.ltv)}</td>
+                    <td class="p-3.5 text-slate-700 font-semibold">${v.orders} Orders</td>
+                    <td class="p-3.5 text-slate-400">${esc(v.last)}</td>
+                </tr>`).join('') : emptyRow(5, 'No cross-organization repeat customers detected yet.');
+        }
+
+        function renderOverviewIntelligence(overview, attention) {
+            const el = $('overview-intelligence');
+            if (!el) return;
+            if (state.loadStatus !== 'ready') { el.innerHTML = ''; return; }
+
+            const targets = getOrgTargets();
+            const activeOrgs = overview.activeOrgs.length ? overview.activeOrgs : state.orgList;
+            const totalTarget = activeOrgs.reduce((s, k) => s + Number(targets[k] || 0), 0);
+            const actualRev = overview.consolidated.current.revenue;
+            const pct = totalTarget > 0 ? Math.min(100, (actualRev / totalTarget) * 100) : 0;
+
+            const bounds = overview.period;
+            const nowMs = Math.min(Date.now(), bounds.end.getTime());
+            const totalDays = Math.max(1, (bounds.end.getTime() - bounds.start.getTime()) / 86400000);
+            const elapsedDays = Math.max(1, (nowMs - bounds.start.getTime()) / 86400000);
+            const projected = (actualRev / elapsedDays) * totalDays;
+
+            const bullets = [];
+            const topOrg = [...activeOrgs].sort((a, b) => (overview.byOrg[b]?.current.revenue || 0) - (overview.byOrg[a]?.current.revenue || 0))[0];
+            if (topOrg) {
+                const d = overview.byOrg[topOrg].deltaPct.revenue;
+                const dTxt = d === null ? '' : ` (${d >= 0 ? '+' : ''}${d.toFixed(1)}% vs prior period)`;
+                bullets.push(`<li class="flex items-start gap-2"><i class="fa-solid fa-trophy text-amber-500 mt-0.5"></i><span><strong>${esc(getOrgMeta(topOrg).name)}</strong> leads ${esc(bounds.label)} with <b>${peso(overview.byOrg[topOrg].current.revenue)}</b>${esc(dTxt)}.</span></li>`);
             }
+            const velMap = computeProductVelocityMap();
+            const urgentSkus = state.products.filter(inScope).filter(p => {
+                const v = velMap.get(String(p.id)) || velMap.get(`${p.org}|${(p.name || '').toLowerCase()}`) || 0;
+                return v > 0 && (p.stock / v) <= 7;
+            }).length;
+            if (urgentSkus > 0 || attention.counts.lowStock > 0) {
+                bullets.push(`<li class="flex items-start gap-2"><i class="fa-solid fa-boxes-stacked text-amber-600 mt-0.5"></i><span><b>${attention.counts.lowStock}</b> SKUs below reorder threshold${urgentSkus ? ` (<b>${urgentSkus}</b> estimated to run out within 7 days)` : ''}.</span></li>`);
+            }
+            const staleOrgs = (state.orgSyncStatus || []).filter(r => computeSyncHealth(r.status, r.last_sync_at, r.last_error) !== 'Healthy');
+            if (staleOrgs.length) {
+                bullets.push(`<li class="flex items-start gap-2"><i class="fa-solid fa-rotate text-red-500 mt-0.5"></i><span><b>${staleOrgs.length}</b> org sync${staleOrgs.length > 1 ? 's' : ''} need attention (${staleOrgs.map(r => esc(r.source_name)).join(', ')}).</span></li>`);
+            }
+            const vipCount = computeCrossOrgVips().length;
+            bullets.push(`<li class="flex items-start gap-2"><i class="fa-solid fa-crown text-amber-500 mt-0.5"></i><span><b>${vipCount}</b> Cross-Org VIP customer${vipCount === 1 ? '' : 's'} buying from 2+ Agila Corp entities.</span></li>`);
+
+            el.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-brand-navy">Period Target & Pace</h3>
+                            <p class="text-[11px] text-slate-500">${esc(bounds.label)} · Projected pace: <b class="text-brand-navy">${peso(projected)}</b></p>
+                        </div>
+                        <button type="button" onclick="openTargetEditor()" class="px-2.5 py-1 text-[11px] font-bold text-brand-navy bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200">Edit Targets</button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-brand-navy">${peso(actualRev)} <span class="font-normal text-slate-400">of ${peso(totalTarget)}</span></span>
+                            <span class="${pct >= 100 ? 'text-emerald-600' : 'text-amber-600'}">${totalTarget > 0 ? ((actualRev / totalTarget) * 100).toFixed(1) : '0.0'}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-brand-amber'} rounded-full transition-all" style="width:${pct.toFixed(1)}%"></div></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <h3 class="font-bold text-sm text-brand-navy mb-2.5 flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i> Executive Briefing</h3>
+                    <ul class="space-y-1.5 text-xs text-slate-600">${bullets.join('')}</ul>
+                </div>`;
+        }
+
+        function openCommandPalette() {
+            const views = [
+                ['overview', 'Group Overview', 'fa-chart-pie'], ['products', 'Global Products', 'fa-box-archive'],
+                ['inventory', 'Consolidated Inventory', 'fa-warehouse'], ['orders', 'Consolidated Orders', 'fa-receipt'],
+                ['partners', 'Suppliers & Customers', 'fa-handshake'], ['comparison', 'Org Comparison', 'fa-code-compare'],
+                ['reports', 'Reports & BI', 'fa-chart-column'], ['users', 'Admins & Access', 'fa-user-shield'],
+                ['audit', 'Audit Log', 'fa-clipboard-list'], ['data', 'Data & Integration', 'fa-database'],
+            ];
+            state.cmdViews = views;
+            openOverlay({
+                title: 'Quick Jump (Ctrl+K)',
+                subtitle: 'Search views, orders, SKUs, customers, or suppliers',
+                size: 'max-w-lg',
+                body: `
+                    <input type="text" id="cmd-palette-input" onkeyup="renderCommandResults()" placeholder="Type order ref, SKU, customer, or page..." class="${inputCls} mb-3" autofocus>
+                    <div id="cmd-palette-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>`,
+            });
+            setTimeout(() => { const inp = $('cmd-palette-input'); if (inp) inp.focus(); renderCommandResults(); }, 20);
+        }
+
+        function renderCommandResults() {
+            const inp = $('cmd-palette-input'), list = $('cmd-palette-list');
+            if (!inp || !list) return;
+            const q = inp.value.trim().toLowerCase();
+            const hits = [];
+            (state.cmdViews || []).filter(v => !q || v[1].toLowerCase().includes(q)).slice(0, 4).forEach(v => hits.push({ kind: 'view', id: v[0], icon: v[2], title: v[1], sub: 'Navigate to page' }));
+            if (q.length >= 2) {
+                state.orders.filter(o => `${o.id} ${o.customer}`.toLowerCase().includes(q)).slice(0, 4).forEach(o => hits.push({ kind: 'order', id: o.id, icon: 'fa-receipt', title: o.id, sub: `${o.customer} · ${peso(o.total)}` }));
+                state.products.filter(p => `${p.name} ${p.sku}`.toLowerCase().includes(q)).slice(0, 4).forEach(p => hits.push({ kind: 'product', id: p.id, icon: 'fa-box-archive', title: p.name, sub: `${p.sku} · ${p.stock} units` }));
+                state.customers.filter(c => `${c.name} ${c.email}`.toLowerCase().includes(q)).slice(0, 3).forEach(c => hits.push({ kind: 'customer', id: c.id, icon: 'fa-user', title: c.name, sub: `${getOrgMeta(c.org).name} · ${peso(c.ltv)}` }));
+                state.suppliers.filter(s => s.name.toLowerCase().includes(q)).slice(0, 3).forEach(s => hits.push({ kind: 'supplier', id: s.id, icon: 'fa-truck', title: s.name, sub: `${getOrgMeta(s.org).name} · ${s.status}` }));
+            }
+            state.cmdHits = hits;
+            list.innerHTML = hits.length ? hits.map((h, i) => `<button type="button" onclick="runCommandHit(${i})" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-3 text-xs"><i class="fa-solid ${h.icon} w-4 text-slate-400"></i><span class="min-w-0"><span class="block font-bold text-brand-navy truncate">${esc(h.title)}</span><span class="block text-[10px] text-slate-400 truncate">${esc(h.sub)}</span></span><span class="ml-auto text-[10px] uppercase text-slate-400 font-bold">${h.kind}</span></button>`).join('') : '<div class="py-6 text-center text-xs text-slate-400">No matches found.</div>';
+        }
+
+        function runCommandHit(i) {
+            const h = (state.cmdHits || [])[i];
+            if (!h) return;
+            closeOverlay();
+            if (h.kind === 'view') return navigateTo(h.id);
+            if (h.kind === 'order') return openOrderDrawer(h.id);
+            if (h.kind === 'product') {
+                const p = state.products.find(x => x.id === h.id);
+                navigateTo('products');
+                ['org', 'status', 'stock'].forEach(k => { if ($(`prod-filter-${k}`)) $(`prod-filter-${k}`).value = 'all'; });
+                if ($('product-search') && p) $('product-search').value = p.sku;
+                return renderProductsTable();
+            }
+            navigateTo('partners');
+            switchPartnerTab(h.kind === 'supplier' ? 'suppliers' : 'customers');
+            h.kind === 'supplier' ? openSupplierPOs(h.id) : openCustomerProfile(h.id);
         }
 
         // Toast Engine
