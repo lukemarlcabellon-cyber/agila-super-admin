@@ -356,6 +356,9 @@
                             <option value="qtd" selected>This quarter</option>
                             <option value="lq">Last quarter</option>
                             <option value="ytd">This year</option>
+                            <option value="y1">1 year ago</option>
+                            <option value="y2">2 years ago</option>
+                            <option value="y3">3 years ago</option>
                             <option value="all">All time</option>
                             <option value="custom">Custom range</option>
                         </select>
@@ -449,6 +452,9 @@
                                 <option value="qtd">This quarter</option>
                                 <option value="lq">Last quarter</option>
                                 <option value="ytd">This year</option>
+                                <option value="y1">1 year ago</option>
+                                <option value="y2">2 years ago</option>
+                                <option value="y3">3 years ago</option>
                                 <option value="all">All time</option>
                                 <option value="custom">Custom</option>
                             </select>
@@ -1798,7 +1804,7 @@
         // =====================================================
         // Overview Filters, Date Windows & Hash Persistence
         // =====================================================
-        const VALID_PERIODS = ['today', 'l7', 'l30', 'mtd', 'lm', 'qtd', 'lq', 'ytd', 'all', 'custom'];
+        const VALID_PERIODS = ['today', 'l7', 'l30', 'mtd', 'lm', 'qtd', 'lq', 'ytd', 'y1', 'y2', 'y3', 'all', 'custom'];
         const VALID_COMPARES = ['off', 'prev', 'yoy'];
         const VALID_METRICS = ['revenue', 'orders', 'aov', 'units', 'customers'];
         const VALID_GRANS = ['auto', 'daily', 'weekly', 'monthly'];
@@ -1853,6 +1859,12 @@
             } else if (period === 'ytd') {
                 start = new Date(y, 0, 1, 0, 0, 0, 0); end = todayEnd;
                 label = `This year (${y})`;
+            } else if (period === 'y1' || period === 'y2' || period === 'y3') {
+                const offset = Number(period.slice(1));
+                const targetYear = y - offset;
+                start = new Date(targetYear, 0, 1, 0, 0, 0, 0);
+                end = new Date(targetYear, 11, 31, 23, 59, 59, 999);
+                label = `${offset} year${offset === 1 ? '' : 's'} ago (${targetYear})`;
             } else if (period === 'all') {
                 const earliestMs = (state.orders || []).reduce((mn, o) => (o.placedAtMs > 0 && o.placedAtMs < mn ? o.placedAtMs : mn), Infinity);
                 start = Number.isFinite(earliestMs) ? startOfDay(new Date(earliestMs)) : new Date(2020, 0, 1, 0, 0, 0, 0);
@@ -1878,6 +1890,9 @@
                 } else if (period === 'lq') {
                     cmpStart = new Date(start.getFullYear(), start.getMonth() - 3, 1, 0, 0, 0, 0);
                     cmpEnd = new Date(start.getFullYear(), start.getMonth(), 0, 23, 59, 59, 999);
+                } else if (period === 'y1' || period === 'y2' || period === 'y3') {
+                    cmpStart = new Date(start.getFullYear() - 1, 0, 1, 0, 0, 0, 0);
+                    cmpEnd = new Date(start.getFullYear() - 1, 11, 31, 23, 59, 59, 999);
                 } else {
                     cmpEnd = new Date(start.getTime() - 1);
                     cmpStart = startOfDay(new Date(cmpEnd.getTime() - (days - 1) * 864e5));
@@ -1908,6 +1923,9 @@
                 qtd: `This quarter (Q${q} ${y})`,
                 lq: `Last quarter (Q${lqNum} ${lqDate.getFullYear()})`,
                 ytd: `This year (${y})`,
+                y1: `1 year ago (${y - 1})`,
+                y2: `2 years ago (${y - 2})`,
+                y3: `3 years ago (${y - 3})`,
                 all: 'All time',
                 custom: 'Custom range',
             };
