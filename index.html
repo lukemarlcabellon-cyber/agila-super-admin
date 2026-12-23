@@ -586,20 +586,14 @@
                                 <select id="comp-metric-select" onchange="updateComparisonData()" class="bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-amber">
                                     <option value="sales">Sales Revenue (₱)</option>
                                     <option value="orders">Total Orders Count</option>
-                                    <option value="margin">Gross Profit Margin (%)</option>
-                                    <option value="inventory">Inventory Value (₱)</option>
+                                    <option value="aov">Avg Order Value (₱)</option>
                                 </select>
                             </div>
-                            <div class="relative">
+                            <div>
                                 <label class="block text-[10px] font-bold text-slate-400 uppercase">Actions</label>
-                                <button onclick="toggleDropdown('export-dropdown')" class="px-3 py-1.5 bg-brand-navy text-white text-xs font-semibold rounded-lg flex items-center gap-2 hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-download"></i> Export Report <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                <button type="button" onclick="openExportMenu('comparison')" class="px-3 py-1.5 bg-brand-navy text-white text-xs font-semibold rounded-lg flex items-center gap-2 hover:bg-slate-800 transition">
+                                    <i class="fa-solid fa-file-export text-amber-400"></i> Export Report
                                 </button>
-                                <div id="export-dropdown" class="hidden absolute right-0 top-12 bg-white border border-slate-200 rounded-xl shadow-xl w-44 py-1 z-30 text-xs font-medium">
-                                    <a href="#" onclick="event.preventDefault(); exportComparisonCSV()" class="block px-3 py-2 hover:bg-slate-50 text-slate-700"><i class="fa-solid fa-file-csv mr-2 text-emerald-600"></i> Export as CSV</a>
-                                    <a href="#" onclick="event.preventDefault(); exportComparisonPDF()" class="block px-3 py-2 hover:bg-slate-50 text-slate-700"><i class="fa-solid fa-file-pdf mr-2 text-red-600"></i> Export as PDF</a>
-                                    <a href="#" onclick="event.preventDefault(); scheduleMonthlyReport()" class="block px-3 py-2 hover:bg-slate-50 text-slate-700"><i class="fa-solid fa-clock mr-2 text-purple-600"></i> Schedule Monthly PDF</a>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -608,6 +602,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <!-- Kape Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
+                            <span id="bi-rank-kape" class="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">—</span>
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
                                     <img src="/logos/kape.png" alt="Kape Alpas logo" class="w-full h-full object-contain">
@@ -619,9 +614,9 @@
                             </div>
                             <div class="space-y-3">
                                 <div>
-                                    <span class="text-[11px] text-slate-500">Quarterly Sales</span>
+                                    <span id="bi-period-kape" class="text-[11px] text-slate-500">Sales</span>
                                     <div id="bi-sales-kape" class="text-xl font-bold text-brand-navy">—</div>
-                                    <span id="bi-delta-kape" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
+                                    <span id="bi-delta-kape" class="text-[10px] text-slate-400 font-semibold">— vs prev period</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                                     <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-kape" class="font-bold text-xs text-slate-800">—</span></div>
@@ -634,6 +629,7 @@
 
                         <!-- Sinag Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
+                            <span id="bi-rank-likha" class="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">—</span>
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
                                     <img src="/logos/sinag.png" alt="Sinag Apparel logo" class="w-full h-full object-contain">
@@ -645,9 +641,9 @@
                             </div>
                             <div class="space-y-3">
                                 <div>
-                                    <span class="text-[11px] text-slate-500">Quarterly Sales</span>
+                                    <span id="bi-period-likha" class="text-[11px] text-slate-500">Sales</span>
                                     <div id="bi-sales-likha" class="text-xl font-bold text-brand-navy">—</div>
-                                    <span id="bi-delta-likha" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
+                                    <span id="bi-delta-likha" class="text-[10px] text-slate-400 font-semibold">— vs prev period</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                                     <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-likha" class="font-bold text-xs text-slate-800">—</span></div>
@@ -660,6 +656,7 @@
 
                         <!-- PinoyTech Benchmark Card -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
+                            <span id="bi-rank-pinoytech" class="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">—</span>
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
                                     <img src="/logos/pinoytech.png" alt="PinoyTech Solutions logo" class="w-full h-full object-contain">
@@ -671,9 +668,9 @@
                             </div>
                             <div class="space-y-3">
                                 <div>
-                                    <span class="text-[11px] text-slate-500">Quarterly Sales</span>
+                                    <span id="bi-period-pinoytech" class="text-[11px] text-slate-500">Sales</span>
                                     <div id="bi-sales-pinoytech" class="text-xl font-bold text-brand-navy">—</div>
-                                    <span id="bi-delta-pinoytech" class="text-[10px] text-slate-400 font-semibold">— vs prev Q</span>
+                                    <span id="bi-delta-pinoytech" class="text-[10px] text-slate-400 font-semibold">— vs prev period</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                                     <div><span class="block text-[10px] text-slate-400">Active Orders</span><span id="bi-orders-pinoytech" class="font-bold text-xs text-slate-800">—</span></div>
@@ -1105,14 +1102,14 @@
                     <!-- BI Charts Section -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <h3 class="font-bold text-sm text-brand-navy mb-4">Quarterly Revenue Channel Breakdown</h3>
+                            <h3 class="font-bold text-sm text-brand-navy mb-4">Revenue by Organization & Payment Status</h3>
                             <div class="h-64 relative">
                                 <canvas id="chart-bi-channel"></canvas>
                             </div>
                         </div>
 
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <h3 class="font-bold text-sm text-brand-navy mb-4">Fulfillment Performance Speed (Days)</h3>
+                            <h3 class="font-bold text-sm text-brand-navy mb-4">Order Fulfillment Breakdown</h3>
                             <div class="h-64 relative">
                                 <canvas id="chart-bi-fulfillment"></canvas>
                             </div>
@@ -1124,35 +1121,35 @@
                         <div class="flex justify-between items-center border-b border-slate-800 pb-4">
                             <div>
                                 <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] font-bold uppercase tracking-wider rounded">Architecture Blueprint</span>
-                                <h3 class="text-base font-bold text-white mt-1">Data Pipeline & Galaxy Schema Model Architecture</h3>
+                                <h3 class="text-base font-bold text-white mt-1">Multi-Org Webhook Sync & Analytics Architecture</h3>
                             </div>
-                            <span class="text-xs text-slate-400 font-mono">ETL Status: Syncing (Realtime)</span>
+                            <span class="text-xs text-emerald-400 font-mono">Sync Status: Live (Webhooks + Views)</span>
                         </div>
 
                         <!-- Data Flow Diagram Steps -->
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
                             <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700">
                                 <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center mx-auto mb-2 text-sm font-bold">1</div>
-                                <h4 class="font-bold text-xs text-white">Operational Sources</h4>
-                                <p class="text-[10px] text-slate-400 mt-1">3 Org POS, Shopify Stores, IoT Hubs</p>
+                                <h4 class="font-bold text-xs text-white">3 Org Supabase DBs</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">Kape Alpas, Sinag Apparel, PinoyTech Solutions</p>
                             </div>
 
                             <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700">
                                 <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-2 text-sm font-bold">2</div>
-                                <h4 class="font-bold text-xs text-white">Centralized Database</h4>
-                                <p class="text-[10px] text-slate-400 mt-1">Central Agila PostgreSQL Data Warehouse</p>
+                                <h4 class="font-bold text-xs text-white">Signed Edge Webhooks</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">sync-org-data, org-sync-webhook, apply-owner-change</p>
                             </div>
 
                             <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700">
                                 <div class="w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-2 text-sm font-bold">3</div>
-                                <h4 class="font-bold text-xs text-white">Fact & Dimension Model</h4>
-                                <p class="text-[10px] text-slate-400 mt-1">Galaxy / Snowflake Star Schema</p>
+                                <h4 class="font-bold text-xs text-white">Central Agila PostgreSQL</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">Mirrored Tables + admin_* RLS Views</p>
                             </div>
 
                             <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700">
                                 <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2 text-sm font-bold">4</div>
-                                <h4 class="font-bold text-xs text-white">Executive BI Reports</h4>
-                                <p class="text-[10px] text-slate-400 mt-1">Consolidated Corporate Dashboards</p>
+                                <h4 class="font-bold text-xs text-white">Super Admin Console</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">Live KPIs, Benchmarking & Branded Reports</p>
                             </div>
                         </div>
                     </div>
@@ -3274,6 +3271,45 @@
             const refId = `AGC-${refCode}-${toIsoYmd(stamp).replace(/-/g, '')}-${String(stamp.getHours()).padStart(2, '0')}${String(stamp.getMinutes()).padStart(2, '0')}`;
             const base = { generatedBy: who, generatedAt: stamp.toLocaleString('en-PH', { dateStyle: 'long', timeStyle: 'short' }), refId };
 
+            if (kind === 'comparison') {
+                if (state.loadStatus !== 'ready') return null;
+                const ov = computeOverview({ ...state.filters, orgs: [], compare: 'prev' }, state);
+                const model = computeComparisonModel();
+                const c = ov.consolidated.current;
+                return {
+                    ...base,
+                    docTitle: 'Organization Benchmarking & Comparison',
+                    title: `Agila Corp - Org Comparison (${ov.period.label})`,
+                    scope: state.orgList.map(k => getOrgMeta(k).name).join(', '),
+                    period: ov.period.label,
+                    compare: ov.period.cmpLabel || 'Previous period',
+                    file: `agila-comparison-${state.filters.period}-${toIsoYmd(stamp)}`,
+                    kpis: [
+                        ['Group revenue', peso(c.revenue)],
+                        ['Active orders', c.orders.toLocaleString('en-PH')],
+                        ['Avg order value', c.orders ? peso(c.avgOrderValue) : '-'],
+                        ['Primary metric', model.meta.title],
+                    ],
+                    tables: [
+                        {
+                            name: 'Organization Benchmark',
+                            headers: ['Organization', 'Revenue (PHP)', 'Active Orders', 'Avg Order Value (PHP)', 'Units Sold', 'Stock Health'],
+                            money: [1, 3],
+                            orgCol: 0,
+                            rows: state.orgList.map(k => {
+                                const cur = ov.byOrg[k]?.current || { revenue: 0, orders: 0, avgOrderValue: 0, unitsSold: 0, totalSkus: 0, stockHealthPct: 0 };
+                                return [getOrgMeta(k).name, +cur.revenue.toFixed(2), cur.orders, +cur.avgOrderValue.toFixed(2), cur.unitsSold, cur.totalSkus ? cur.stockHealthPct.toFixed(0) + '%' : 'N/A'];
+                            }),
+                        },
+                        {
+                            name: '6-Month Trend',
+                            headers: ['Month', ...model.datasets.map(d => d.label)],
+                            money: model.metric === 'orders' ? [] : model.datasets.map((_, i) => i + 1),
+                            rows: model.labels.map((lbl, i) => [lbl, ...model.datasets.map(d => +(d.data[i] || 0).toFixed(model.metric === 'orders' ? 0 : 2))]),
+                        },
+                    ],
+                };
+            }
             if (kind === 'orders') {
                 const bounds = resolvePeriodBounds(state.filters);
                 const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
@@ -4572,13 +4608,17 @@
             const metric = $('comp-metric-select') ? $('comp-metric-select').value : 'sales';
             const meta = metric === 'orders'
                 ? { title: 'Total Orders Count', fmt: v => Number(v || 0).toLocaleString() }
-                : { title: 'Sales Revenue (₱)', fmt: v => '₱' + (Number(v || 0) / 1e6).toFixed(2) + 'M' };
+                : metric === 'aov'
+                    ? { title: 'Avg Order Value (₱)', fmt: v => '₱' + Number(v || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 }) }
+                    : { title: 'Sales Revenue (₱)', fmt: v => '₱' + (Number(v || 0) / 1e6).toFixed(2) + 'M' };
 
             const datasets = state.orgList.map(k => {
                 const m = getOrgMeta(k);
                 const data = months.map(mo => {
                     const rows = activeOrders.filter(o => o.org === k && monthKey(o.placedAtMs) === mo);
-                    return metric === 'orders' ? rows.length : rows.reduce((s, o) => s + Number(o.total || 0), 0);
+                    if (metric === 'orders') return rows.length;
+                    const rev = rows.reduce((s, o) => s + Number(o.total || 0), 0);
+                    return metric === 'aov' ? (rows.length ? rev / rows.length : 0) : rev;
                 });
                 return { label: m.name, data, borderColor: m.color, backgroundColor: m.color, tension: 0.3 };
             });
@@ -4622,18 +4662,31 @@
         }
 
         function renderReportsMetrics() {
-            const bounds = resolvePeriodBounds({ period: 'qtd', compare: 'prev' });
-            const ov = computeOverview({ orgs: [], period: 'qtd', compare: 'prev' }, state);
+            const compFilters = { ...state.filters, orgs: [], compare: 'prev' };
+            const bounds = resolvePeriodBounds(compFilters);
+            const ov = computeOverview(compFilters, state);
             const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
+            const ranked = [...state.orgList].sort((a, b) => (ov.byOrg[b]?.current.revenue || 0) - (ov.byOrg[a]?.current.revenue || 0));
+
             state.orgList.forEach(k => {
                 const entry = ov.byOrg[k];
                 const cur = entry ? entry.current : { revenue: 0, orders: 0, avgOrderValue: 0, totalSkus: 0, stockHealthPct: 0 };
                 const dRevObj = entry && entry.deltas ? entry.deltas.revenue : null;
                 const dRev = dRevObj && dRevObj.pct !== null && dRevObj.pct !== undefined ? dRevObj.pct : null;
+                setText('bi-period-' + k, `Sales · ${bounds.label}`);
                 setText('bi-sales-' + k, peso(cur.revenue));
                 setText('bi-orders-' + k, cur.orders.toLocaleString());
                 setText('bi-aov-' + k, cur.orders ? peso(cur.avgOrderValue) : '—');
                 setText('bi-stock-' + k, cur.totalSkus ? `${cur.stockHealthPct.toFixed(0)}% Healthy` : '—');
+
+                const rkEl = $('bi-rank-' + k);
+                if (rkEl) {
+                    const pos = ranked.indexOf(k) + 1;
+                    rkEl.textContent = `#${pos}`;
+                    rkEl.className = pos === 1
+                        ? 'absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300'
+                        : 'absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
+                }
 
                 const qOrders = state.orders.filter(o => o.org === k && o.placedAtMs >= startMs && o.placedAtMs <= endMs);
                 const cancelCnt = qOrders.filter(o => isCancelled(o.rawStatus)).length;
@@ -4644,37 +4697,57 @@
                 if (deltaEl) {
                     if (dRev === null) {
                         deltaEl.className = 'text-[10px] text-slate-400 font-semibold';
-                        deltaEl.textContent = '— vs prev Q';
+                        deltaEl.textContent = '— vs prev period';
                     } else {
                         const up = dRev >= 0;
                         deltaEl.className = `text-[10px] ${up ? 'text-emerald-600' : 'text-red-600'} font-semibold`;
-                        deltaEl.innerHTML = `<i class="fa-solid fa-arrow-${up ? 'up' : 'down'}"></i> ${up ? '+' : ''}${dRev.toFixed(1)}% vs prev Q`;
+                        deltaEl.innerHTML = `<i class="fa-solid fa-arrow-${up ? 'up' : 'down'}"></i> ${up ? '+' : ''}${dRev.toFixed(1)}% vs prev period`;
                     }
                 }
             });
 
             if (channelChart) {
-                const byChan = new Map();
-                state.orders.forEach(o => {
-                    if (isCancelled(o.rawStatus)) return;
-                    const chLine = (o.timeline && o.timeline[0] && o.timeline[0].label) || '';
-                    const m = chLine.match(/via\s+(.+)$/i);
-                    const ch = m ? m[1] : 'Direct / Storefront';
-                    byChan.set(ch, (byChan.get(ch) || 0) + o.total);
-                });
-                const entries = [...byChan.entries()];
-                channelChart.data.labels = entries.map(e => e[0]);
-                channelChart.data.datasets = [{ label: 'Sales Revenue (₱)', data: entries.map(e => Math.round(e[1])), backgroundColor: '#C59B27' }];
+                const scopedOrgs = state.filters.orgs.length ? state.filters.orgs : state.orgList;
+                const inRange = state.orders.filter(o => o.placedAtMs >= startMs && o.placedAtMs <= endMs && !isCancelled(o.rawStatus));
+                channelChart.data.labels = scopedOrgs.map(k => getOrgMeta(k).name);
+                channelChart.data.datasets = [
+                    {
+                        label: 'Paid Revenue (₱)',
+                        data: scopedOrgs.map(k => Math.round(inRange.filter(o => o.org === k && o.payStatus === 'Paid').reduce((s, o) => s + o.total, 0))),
+                        backgroundColor: '#059669',
+                    },
+                    {
+                        label: 'Pending Payment (₱)',
+                        data: scopedOrgs.map(k => Math.round(inRange.filter(o => o.org === k && o.payStatus !== 'Paid').reduce((s, o) => s + o.total, 0))),
+                        backgroundColor: '#D97706',
+                    },
+                ];
+                channelChart.options.scales = { x: { stacked: true }, y: { stacked: true } };
                 channelChart.update();
             }
 
             if (fulfillmentChart) {
-                fulfillmentChart.data.labels = state.orgList.map(k => getOrgMeta(k).name);
-                fulfillmentChart.data.datasets = [{
-                    label: 'Completed Orders',
-                    data: state.orgList.map(k => state.orders.filter(o => o.org === k && o.fulStatus === 'Completed').length),
-                    backgroundColor: state.orgList.map(k => getOrgMeta(k).color),
-                }];
+                const scopedOrgs = state.filters.orgs.length ? state.filters.orgs : state.orgList;
+                const inRange = state.orders.filter(o => o.placedAtMs >= startMs && o.placedAtMs <= endMs);
+                fulfillmentChart.data.labels = scopedOrgs.map(k => getOrgMeta(k).name);
+                fulfillmentChart.data.datasets = [
+                    {
+                        label: 'Completed',
+                        data: scopedOrgs.map(k => inRange.filter(o => o.org === k && o.fulStatus === 'Completed').length),
+                        backgroundColor: '#059669',
+                    },
+                    {
+                        label: 'Processing / Pending',
+                        data: scopedOrgs.map(k => inRange.filter(o => o.org === k && !isCancelled(o.rawStatus) && o.fulStatus !== 'Completed').length),
+                        backgroundColor: '#3B82F6',
+                    },
+                    {
+                        label: 'Cancelled',
+                        data: scopedOrgs.map(k => inRange.filter(o => o.org === k && isCancelled(o.rawStatus)).length),
+                        backgroundColor: '#EF4444',
+                    },
+                ];
+                fulfillmentChart.options.scales = { x: { stacked: true }, y: { stacked: true } };
                 fulfillmentChart.update();
             }
         }
@@ -5088,13 +5161,13 @@
 
         // ---------- Reference modals ----------
         function toggleDataModelModal() {
-            const fact = [['fact_sales', 'order_id, product_key, org_key, date_key, revenue, cost'], ['fact_orders', 'order_id, customer_key, org_key, fulfillment_status'], ['fact_inventory_movements', 'sku, warehouse_key, qty_delta, movement_type']];
-            const dim = [['dim_organization', 'org_key, name, vertical'], ['dim_product', 'product_key, sku, category, price'], ['dim_customer', 'customer_key, name, segment'], ['dim_supplier', 'supplier_key, name, category'], ['dim_warehouse', 'warehouse_key, hub, region'], ['dim_date', 'date_key, day, month, quarter']];
+            const views = [['admin_all_orders', 'order_id, order_number, organization_id, source_org, total_amount, status, pay_status, placed_at'], ['admin_all_order_items', 'order_item_id, order_id, product_id, product_name, quantity, unit_price, line_total'], ['admin_monthly_revenue', 'source_org, month, order_count, revenue']];
+            const dims = [['admin_all_products', 'product_id, source_org, name, stock_quantity, low_stock_threshold, price, is_active'], ['admin_all_customers', 'customer_id, source_org, full_name, email, phone, created_at'], ['admin_suppliers', 'id, source_org, supplier_name, contact_name, email, is_active'], ['admin_org_admins', 'organization_id, source_org, user_id, full_name, email, role'], ['org_sync_status', 'org_slug, source_name, status, last_sync_at, record_count, last_error'], ['audit_logs', 'id, actor_email, org_slug, action, detail, created_at']];
             const card = (t, f, c) => `<div class="p-3 rounded-xl border ${c}"><div class="font-mono font-bold text-xs">${t}</div><div class="text-[10px] mt-1 opacity-80">${f}</div></div>`;
             openOverlay({
-                title: 'Galaxy Schema · Data Model', subtitle: 'Fact tables share conformed dimensions across all three organizations.', size: 'max-w-3xl',
-                body: `<h4 class="text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-2">Fact tables</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">${fact.map(([t, f]) => card(t, f, 'bg-amber-50 border-amber-200 text-amber-900')).join('')}</div>
-                    <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Dimensions</h4><div class="grid grid-cols-2 md:grid-cols-3 gap-3">${dim.map(([t, f]) => card(t, f, 'bg-slate-50 border-slate-200 text-slate-700')).join('')}</div>
+                title: 'Agila Corp · Live Database Views & Sync Tables', subtitle: 'Read-only PostgreSQL views (is_super_admin() RLS) fed by 3 org Supabase databases.', size: 'max-w-3xl',
+                body: `<h4 class="text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-2">Transactional & Revenue Views</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">${views.map(([t, f]) => card(t, f, 'bg-amber-50 border-amber-200 text-amber-900')).join('')}</div>
+                    <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Master Entities & Sync Health</h4><div class="grid grid-cols-2 md:grid-cols-3 gap-3">${dims.map(([t, f]) => card(t, f, 'bg-slate-50 border-slate-200 text-slate-700')).join('')}</div>
                     <div class="flex justify-end pt-4"><button onclick="closeOverlay()" class="${ghostBtn}">Close</button></div>`
             });
         }
