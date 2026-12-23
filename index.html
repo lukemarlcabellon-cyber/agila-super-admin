@@ -346,7 +346,7 @@
                     </div>
 
                     <!-- Date Selector -->
-                    <div class="relative hidden lg:block">
+                    <div class="relative hidden lg:flex items-center gap-1.5">
                         <select id="global-date-range" aria-label="Reporting period" onchange="handleDateRangeChange(this.value)" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-amber">
                             <option value="today">Today</option>
                             <option value="l7">Last 7 days</option>
@@ -359,6 +359,7 @@
                             <option value="all">All time</option>
                             <option value="custom">Custom range</option>
                         </select>
+                        <button type="button" onclick="openCustomRange()" title="Set custom date range" aria-label="Set custom date range" class="p-1.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-600 shadow-sm"><i class="fa-regular fa-calendar"></i></button>
                     </div>
 
                     <!-- Customer Storefront Preview Action -->
@@ -1094,7 +1095,10 @@
                             <h1 class="text-xl font-bold text-brand-navy">Executive BI Analytics & Data Warehouse Schema</h1>
                             <p class="text-xs text-slate-500 mt-1">Consolidated intelligence reporting & visual data pipeline architecture</p>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <button type="button" onclick="openCustomRange()" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs rounded-lg flex items-center gap-2 transition shadow-xs">
+                                <i class="fa-regular fa-calendar text-brand-amber"></i> <span id="bi-active-period-label">Set Date Range</span>
+                            </button>
                             <button onclick="toggleDataModelModal()" class="px-3.5 py-2 bg-brand-amberLight text-amber-900 border border-amber-300 font-bold text-xs rounded-lg flex items-center gap-2 hover:bg-amber-100 transition">
                                 <i class="fa-solid fa-sitemap text-amber-700"></i> View Data Model Schema
                             </button>
@@ -3154,6 +3158,8 @@
             state.dateRange = state.filters.period;
             saveFiltersToHash();
             renderOverview();
+            renderReportsMetrics();
+            renderComparisonChart();
             if (state.ordersPeriodFilter) renderOrdersTable();
         }
 
@@ -3169,6 +3175,8 @@
             state.filters.to = to;
             saveFiltersToHash();
             renderOverview();
+            renderReportsMetrics();
+            renderComparisonChart();
             if (state.ordersPeriodFilter) renderOrdersTable();
         }
 
@@ -4601,6 +4609,8 @@
             saveFiltersToHash();
             closeOverlay();
             renderOverview();
+            renderReportsMetrics();
+            renderComparisonChart();
             if (state.ordersPeriodFilter) renderOrdersTable();
             showToast(`Reporting period set to ${resolvePeriodBounds(state.filters).label}`, 'info');
         }
@@ -4672,6 +4682,7 @@
         function renderReportsMetrics() {
             const compFilters = { ...state.filters, orgs: [], compare: 'prev' };
             const bounds = resolvePeriodBounds(compFilters);
+            setText('bi-active-period-label', bounds.label);
             const ov = computeOverview(compFilters, state);
             const startMs = bounds.start.getTime(), endMs = bounds.end.getTime();
             const ranked = [...state.orgList].sort((a, b) => (ov.byOrg[b]?.current.revenue || 0) - (ov.byOrg[a]?.current.revenue || 0));
