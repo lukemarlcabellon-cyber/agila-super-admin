@@ -356,6 +356,7 @@
                             <option value="qtd" selected>This quarter</option>
                             <option value="lq">Last quarter</option>
                             <option value="ytd">This year</option>
+                            <option value="all">All time</option>
                             <option value="custom">Custom range</option>
                         </select>
                     </div>
@@ -447,6 +448,7 @@
                                 <option value="qtd">This quarter</option>
                                 <option value="lq">Last quarter</option>
                                 <option value="ytd">This year</option>
+                                <option value="all">All time</option>
                                 <option value="custom">Custom</option>
                             </select>
 
@@ -1792,7 +1794,7 @@
         // =====================================================
         // Overview Filters, Date Windows & Hash Persistence
         // =====================================================
-        const VALID_PERIODS = ['today', 'l7', 'l30', 'mtd', 'lm', 'qtd', 'lq', 'ytd', 'custom'];
+        const VALID_PERIODS = ['today', 'l7', 'l30', 'mtd', 'lm', 'qtd', 'lq', 'ytd', 'all', 'custom'];
         const VALID_COMPARES = ['off', 'prev', 'yoy'];
         const VALID_METRICS = ['revenue', 'orders', 'aov', 'units', 'customers'];
         const VALID_GRANS = ['auto', 'daily', 'weekly', 'monthly'];
@@ -1847,6 +1849,11 @@
             } else if (period === 'ytd') {
                 start = new Date(y, 0, 1, 0, 0, 0, 0); end = todayEnd;
                 label = `This year (${y})`;
+            } else if (period === 'all') {
+                const earliestMs = (state.orders || []).reduce((mn, o) => (o.placedAtMs > 0 && o.placedAtMs < mn ? o.placedAtMs : mn), Infinity);
+                start = Number.isFinite(earliestMs) ? startOfDay(new Date(earliestMs)) : new Date(2020, 0, 1, 0, 0, 0, 0);
+                end = todayEnd;
+                label = 'All time';
             } else {
                 const f = filters.from ? new Date(filters.from + 'T00:00:00') : new Date(y, m, nowRef.getDate() - 29, 0, 0, 0, 0);
                 const t = filters.to ? new Date(filters.to + 'T23:59:59.999') : todayEnd;
@@ -1860,7 +1867,7 @@
 
             const days = Math.max(1, Math.round((startOfDay(end) - startOfDay(start)) / 864e5) + 1);
             let cmpStart = null, cmpEnd = null, cmpLabel = '';
-            if (compare === 'prev') {
+            if (period !== 'all' && compare === 'prev') {
                 if (period === 'lm') {
                     cmpStart = new Date(start.getFullYear(), start.getMonth() - 1, 1, 0, 0, 0, 0);
                     cmpEnd = new Date(start.getFullYear(), start.getMonth(), 0, 23, 59, 59, 999);
@@ -1872,7 +1879,7 @@
                     cmpStart = startOfDay(new Date(cmpEnd.getTime() - (days - 1) * 864e5));
                 }
                 cmpLabel = `vs ${cmpStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${cmpEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-            } else if (compare === 'yoy') {
+            } else if (period !== 'all' && compare === 'yoy') {
                 cmpStart = shiftYearsClamp(start, -1);
                 cmpEnd = shiftYearsClamp(end, -1);
                 cmpLabel = `vs ${cmpStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} – ${cmpEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
@@ -1897,6 +1904,7 @@
                 qtd: `This quarter (Q${q} ${y})`,
                 lq: `Last quarter (Q${lqNum} ${lqDate.getFullYear()})`,
                 ytd: `This year (${y})`,
+                all: 'All time',
                 custom: 'Custom range',
             };
             ['ov-period', 'global-date-range'].forEach(id => {
